@@ -1,15 +1,19 @@
 import elegooSmartCarKitAsset from '../assets/elegoo-smart-car-v3.png';
+import arduinoUnoAsset from '../assets/examples/arduino-uno.png';
+import arduinoCloseupAsset from '../assets/examples/arduino-closeup.jpg';
+import arduinoUnoHcSr04Asset from '../assets/examples/arduino-uno-hc-sr04.png';
+import lineFollowerRobotAsset from '../assets/examples/line-follower-robot.jpg';
+import { buildElegooStarterUnoCategory } from './elegooStarterUnoCategories.js';
 
 /**
- * Images : photos réelles sous licence ouverte (Wikimedia Commons), stables sur upload.wikimedia.org.
- * @see https://commons.wikimedia.org
+ * Vignettes d’exemples : copies locales (origine Wikimedia Commons / Elegoo), aucune URL distante à l’exécution.
  */
 const IMG = {
-  arduinoUno: 'https://upload.wikimedia.org/wikipedia/commons/b/b8/ArduinoUNO.png',
-  arduinoCloseup: 'https://upload.wikimedia.org/wikipedia/commons/f/fd/Arduino_Closeup.jpg',
+  arduinoUno: arduinoUnoAsset,
+  arduinoCloseup: arduinoCloseupAsset,
   /** Montage Uno + HC-SR04 (proche du branchement didactique). */
-  unoHcSr04: 'https://upload.wikimedia.org/wikipedia/commons/d/d3/Arduino_UNO_with_HC-SR04%2C_HC-05_and_battery.png',
-  lineFollowerRobot: 'https://upload.wikimedia.org/wikipedia/commons/7/7a/40365_Line_Follower_Robot.jpg',
+  unoHcSr04: arduinoUnoHcSr04Asset,
+  lineFollowerRobot: lineFollowerRobotAsset,
   /** Kit ELEGOO Smart Robot Car V3.0 Plus (photo produit). */
   elegooSmartCarKit: elegooSmartCarKitAsset,
 };
@@ -161,6 +165,7 @@ export const exampleCategories = [
     emptyHintKey: 'examples.displaysSoon',
     examples: [],
   },
+  buildElegooStarterUnoCategory({ IMG, creditCommons: CREDIT_COMMONS }),
   {
     id: 'elegoo-smart-car',
     labelKey: 'examples.group.elegooSmartCar',

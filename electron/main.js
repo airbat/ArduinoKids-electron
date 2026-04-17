@@ -190,7 +190,7 @@ function attachSecurityHeadersOnce() {
     "style-src 'self' 'unsafe-inline'",
     'img-src \'self\' data: blob:',
     "connect-src 'self' ws: wss: http://127.0.0.1:* http://localhost:*",
-    'font-src \'self\' data:',
+    "font-src 'self' data:",
     'worker-src blob:',
   ].join('; ');
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {

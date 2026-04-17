@@ -8,6 +8,18 @@ import { arduinoGenerator } from '../blocks/generator';
 
 registerGenerators();
 
+/** Thème Zelos avec menu latéral lisible (fond sombre + texte clair). */
+const ARDUINOKIDS_BLOCKLY_THEME = Blockly.Theme.defineTheme('arduinokids_zelos', {
+  name: 'arduinokids_zelos',
+  base: Blockly.Themes.Zelos,
+  componentStyles: {
+    toolboxBackgroundColour: '#2a3d52',
+    toolboxForegroundColour: '#f0f5fb',
+    flyoutBackgroundColour: '#f4f6f9',
+    flyoutForegroundColour: '#1a2535',
+  },
+});
+
 const DEBOUNCE_MS = 80;
 
 function debounce(fn, delay) {
@@ -58,7 +70,7 @@ export default function BlocklyEditor({
       trashcan: true,
       zoom: { controls: true, wheel: true, startScale: 0.9 },
       grid: { spacing: 20, length: 3, colour: '#ccc', snap: true },
-      theme: Blockly.Themes.Zelos,
+      theme: ARDUINOKIDS_BLOCKLY_THEME,
       renderer: 'zelos',
     });
     workspaceRef.current = ws;

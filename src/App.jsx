@@ -175,7 +175,7 @@ export default function App() {
               id="locale-select"
               value={locale}
               onChange={(e) => setLocale(e.target.value)}
-              style={{ marginLeft: 6, background: 'transparent', color: 'inherit', border: 'none' }}
+              aria-label={t(locale, 'ui.language')}
             >
               {SUPPORTED_LOCALES.map((entry) => (
                 <option key={entry} value={entry}>{entry.toUpperCase()}</option>

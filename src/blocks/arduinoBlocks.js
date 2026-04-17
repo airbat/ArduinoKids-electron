@@ -604,7 +604,7 @@ Blockly.Blocks['motor_dc_pair'] = {
       .appendField(new Blockly.FieldNumber(180, 0, 255, 1), 'SPEED');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setTooltip('Moteurs L298N — broches Elegoo Smart Robot Car V3 (Leçon 1) : ENA 5, ENB 6, IN1 7, IN2 8, IN3 9, IN4 11');
+    this.setTooltip('Moteurs L298N — broches Elegoo Smart Robot Car V3 : ENA 5, ENB 6, IN1 7, IN2 8, IN3 9, IN4 11');
   },
 };
 
@@ -658,8 +658,7 @@ Blockly.Blocks['elegoo_bt_lesson2_blink_loop'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('📶 Leçon 2 — LED par Bluetooth')
-      .appendField('touche « a »');
+      .appendField('📶 LED Bluetooth (touche « a »)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme bluetooth_blink.ino : si un caractère arrive, lecture et bascule LED 13 si c’est « a »');
@@ -670,7 +669,7 @@ Blockly.Blocks['elegoo_bt_lesson2_car_setup'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🚙 Leçon 2 — init voiture BT');
+      .appendField('🚙 Init voiture Bluetooth');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme setup() de bluetooth_car.ino : broches L298N + LED 13 + moteurs arrêtés');
@@ -681,7 +680,7 @@ Blockly.Blocks['elegoo_bt_lesson2_car_loop'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🚙 Leçon 2 — commandes BT (f b l r s a)');
+      .appendField('🚙 Commandes Bluetooth (f b l r s a)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme bluetooth_car.ino : f avant, b arrière, l gauche, r droite, s stop, a LED 13');
@@ -692,7 +691,7 @@ Blockly.Blocks['elegoo_ir_lesson3_blink_setup'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('📡 Leçon 3 — init LED IR (broche 12)');
+      .appendField('📡 Init LED infrarouge (broche 12)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme setup() de infrared_Blink.ino : LED 13, Serial 9600, récepteur IR sur 12');
@@ -703,9 +702,7 @@ Blockly.Blocks['elegoo_ir_lesson3_blink_loop'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('📡 Leçon 3 — LED par télécommande IR');
-    this.appendDummyInput()
-      .appendField('touche 1 (codes Elegoo)');
+      .appendField('📡 LED télécommande IR (touche 1)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme infrared_Blink.ino : code touche 1 → bascule LED 13 (nécessite IRremote 2.x du kit)');
@@ -716,7 +713,7 @@ Blockly.Blocks['elegoo_ir_lesson3_car_setup'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🚗 Leçon 3 — init voiture IR (récepteur 12)');
+      .appendField('🚗 Init voiture infrarouge (récepteur 12)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme setup() de Infrared_remote_control_car.ino : L298N + arrêt + irrecv.enableIRIn()');
@@ -727,7 +724,7 @@ Blockly.Blocks['elegoo_ir_lesson3_car_loop'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🚗 Leçon 3 — pilotage IR (↑↓←→ stop)');
+      .appendField('🚗 Pilotage infrarouge (↑↓←→ stop)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme Infrared_remote_control_car.ino : codes télécommande Elegoo, timeout 500 ms → stop()');
@@ -738,7 +735,7 @@ Blockly.Blocks['elegoo_l4_servo_debug_setup'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🔧 Leçon 4 — init servo test (broche 3)');
+      .appendField('🔧 Init test servo (broche 3)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme Servo_debug.ino : attach 3 (700–2400 µs) et position 90°');
@@ -749,7 +746,7 @@ Blockly.Blocks['elegoo_l4_servo_debug_loop'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🔧 Leçon 4 — boucle servo test (vide)');
+      .appendField('🔧 Boucle test servo (vide)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme loop() de Servo_debug.ino : vide ; complète avec tes blocs pour essayer le servo');
@@ -760,7 +757,7 @@ Blockly.Blocks['elegoo_l4_obstacle_car_setup'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🛡️ Leçon 4 — init évitement obstacles');
+      .appendField('🛡️ Init évitement obstacles');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme setup() d’Obstacle_Avoidance_Car.ino : servo 3, ultrason A5/A4, L298N');
@@ -771,7 +768,7 @@ Blockly.Blocks['elegoo_l4_obstacle_car_loop'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🛡️ Leçon 4 — évitement (servo + SR04)');
+      .appendField('🛡️ Évitement obstacles (servo + SR04)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme Obstacle_Avoidance_Car.ino : obstacle ≤40 cm → mesure gauche/droite puis choix de direction');
@@ -782,7 +779,7 @@ Blockly.Blocks['elegoo_l5_line_track_setup'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('➿ Leçon 5 — init suivi de ligne');
+      .appendField('➿ Init suivi de ligne');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme setup() de Line_tracking_car.ino : Serial 9600, entrées 10 (R), 4 (M), 2 (L)');
@@ -793,7 +790,7 @@ Blockly.Blocks['elegoo_l5_line_track_loop'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('➿ Leçon 5 — boucle suivi de ligne');
+      .appendField('➿ Boucle suivi de ligne');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme Line_tracking_car.ino : ligne au centre → avance ; à droite/gauche → correction + attente capteur');
@@ -804,7 +801,7 @@ Blockly.Blocks['elegoo_l6_rocker_setup'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🎮 Leçon 6 — init Rocker (multi-fonctions)');
+      .appendField('🎮 Init Rocker multi-fonctions');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme setup() de Rocker_Control.ino : servo 3, IR 12, SR04 A4/A5, L298N, capteurs ligne 10/4/2');
@@ -815,7 +812,7 @@ Blockly.Blocks['elegoo_l6_rocker_loop'] = {
   init() {
     this.setColour(COLORS.robot);
     this.appendDummyInput()
-      .appendField('🎮 Leçon 6 — boucle Rocker (BT + IR + modes)');
+      .appendField('🎮 Boucle Rocker (BT + IR + modes)');
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip('Comme loop() de Rocker_Control.ino : modes ligne (1), évitement (2), flèches BT/IR, f b l r s');

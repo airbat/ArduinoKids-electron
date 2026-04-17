@@ -1,0 +1,186 @@
+{
+  "main": {
+    "id": "b9a541146bf30718",
+    "type": "split",
+    "children": [
+      {
+        "id": "51aba04d7d5a1078",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "205dc2c6394fa920",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "Nouvel onglet"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "b3dcf822976b3666",
+    "type": "split",
+    "children": [
+      {
+        "id": "67561c3cc5052b31",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "53d3f850a0536e35",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Rechercher"
+            }
+          },
+          {
+            "id": "56cb4b0350ad8b68",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Signets"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "1349666a69308b06",
+    "type": "split",
+    "children": [
+      {
+        "id": "43503a4ae91aea7c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f39ef70cea3d2c98",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": false
+              },
+              "icon": "links-coming-in",
+              "title": "Rétroliens"
+            }
+          },
+          {
+            "id": "0b92faedf5520982",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Liens sortants"
+            }
+          },
+          {
+            "id": "b55b0b063118c291",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Mots-clés"
+            }
+          },
+          {
+            "id": "d1de338ae1ae8037",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Toutes les propriétés"
+            }
+          },
+          {
+            "id": "8f8f076e99873b6c",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Plan"
+            }
+          }
+        ],
+        "currentTab": 4
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Ouvrir le sélecteur rapide": false,
+      "graph:Ouvrir la vue graphique": false,
+      "canvas:Créer une nouvelle toile": false,
+      "daily-notes:Ouvrir la note quotidienne": false,
+      "templates:Insérer le modèle": false,
+      "command-palette:Ouvrir la palette de commandes": false,
+      "bases:Créer une nouvelle base": false
+    }
+  },
+  "active": "8f8f076e99873b6c",
+  "lastOpenFiles": [
+    "index.md",
+    "architecture/frontend.md",
+    "meta/overview.canvas",
+    "blocks/toolbox.md",
+    "blocks/code-generation.md",
+    "Sans titre.base",
+    "overview.md",
+    "architecture/backend.md",
+    "index.md.tmp.32022.1776459353662",
+    "meta/lint-report-2026-04-17.md.tmp.32022.1776459349869",
+    "meta/lint-report-2026-04-17.md.tmp.32022.1776459290929",
+    "meta/overview.canvas.tmp.32022.1776459276045",
+    "meta/dashboard.md.tmp.32022.1776459256280",
+    "architecture/frontend.md.tmp.32022.1776459250093",
+    "overview.md.tmp.32022.1776459246136",
+    "overview.md.tmp.32022.1776459244060",
+    "index.md.tmp.32022.1776459238967"
+  ]
+}

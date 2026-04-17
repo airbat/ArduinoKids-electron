@@ -1,0 +1,36 @@
+# Dépendances
+node_modules/
+
+# Build outputs
+dist/
+out/
+.vite/
+
+# Binaires embarqués arduino-cli (artefacts de release, ne pas versionner)
+resources/arduino-cli/
+
+# Artefacts de dev
+coverage/
+.DS_Store
+Thumbs.db
+
+# Mémoire Claude Code
+.remember/
+
+# Fichiers de configuration privée
+.env
+.env.*
+setup-github.sh
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+*.local

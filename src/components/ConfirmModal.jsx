@@ -13,27 +13,32 @@ export default function ConfirmModal({ title, message, onConfirm, onCancel, inpu
       className="modal-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-labelledby="confirm-modal-title"
       onClick={onCancel}
     >
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>{title}</h3>
-        {message && <p>{message}</p>}
-        {inputLabel && (
-          <input
-            className="serial-input"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder={inputLabel}
-            autoFocus
-            onKeyDown={(e) => { if (e.key === 'Enter') handleConfirm(); }}
-          />
-        )}
-        <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
-          {onCancel && (
-            <button type="button" className="btn btn-toggle" onClick={onCancel}>Annuler</button>
+      <div className="modal modal--confirm" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 id="confirm-modal-title">{title}</h2>
+        </div>
+        <div className="modal-body">
+          {message && <p className="confirm-modal-message">{message}</p>}
+          {inputLabel && (
+            <input
+              className="serial-input confirm-modal-input"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={inputLabel}
+              aria-label={inputLabel}
+              autoFocus
+              onKeyDown={(e) => { if (e.key === 'Enter') handleConfirm(); }}
+            />
           )}
-          <button type="button" className="btn btn-example" onClick={handleConfirm} aria-label="Modal OK">OK</button>
+          <div className="modal-actions">
+            {onCancel && (
+              <button type="button" className="btn btn-toggle" onClick={onCancel}>Annuler</button>
+            )}
+            <button type="button" className="btn btn-example" onClick={handleConfirm} aria-label="Confirmer">OK</button>
+          </div>
         </div>
       </div>
     </div>

@@ -26,7 +26,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /Enregistrer/i }));
     const input = await screen.findByPlaceholderText('Mon projet Arduino');
     fireEvent.change(input, { target: { value: 'Projet test' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Modal OK' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
     await waitFor(() => {
       expect(localStorage.getItem(STORAGE_KEY)).toContain('Projet test');
     });

@@ -33,10 +33,19 @@ const dictionaries = {
       },
       group: {
         elegooSmartCar: '🧰 ELEGOO Smart Robot Car',
+        elegooStarterKitUno: '📦 ELEGOO — Starter Kit UNO (complet)',
       },
       path: {
         elegoo: 'Elegoo',
         smartCar: 'Smart Car',
+        starterKitUno: 'Starter Kit UNO',
+      },
+      starter: {
+        unoL02L08: 'Leçons 2–8 — LED, RGB, entrées, buzzers, tilt',
+        unoL09L14: 'Leçons 9–14 — Servo, ultrason, keypad, DHT, joystick, IR',
+        unoL15L21: 'Leçons 15–21 — Matrice, MPU, PIR, eau, son, RFID',
+        unoL22L28: 'Leçons 22–28 — LCD, 595, série, photocell, afficheurs',
+        unoL29L33: 'Leçons 29–33 — Moteurs, relais, pas à pas',
       },
       crumb: {
         lesson1: 'Leçon 1 — moteurs',
@@ -100,10 +109,19 @@ const dictionaries = {
       },
       group: {
         elegooSmartCar: '🧰 ELEGOO Smart Robot Car',
+        elegooStarterKitUno: '📦 ELEGOO — Complete UNO Starter Kit',
       },
       path: {
         elegoo: 'Elegoo',
         smartCar: 'Smart Car',
+        starterKitUno: 'UNO Starter Kit',
+      },
+      starter: {
+        unoL02L08: 'Lessons 2–8 — LED, RGB, inputs, buzzers, tilt',
+        unoL09L14: 'Lessons 9–14 — Servo, ultrasonic, keypad, DHT, joystick, IR',
+        unoL15L21: 'Lessons 15–21 — Matrix, MPU, PIR, water, sound, RFID',
+        unoL22L28: 'Lessons 22–28 — LCD, 595, serial, photocell, displays',
+        unoL29L33: 'Lessons 29–33 — Motors, relay, stepper',
       },
       crumb: {
         lesson1: 'Lesson 1 — motors',
@@ -167,10 +185,19 @@ const dictionaries = {
       },
       group: {
         elegooSmartCar: '🧰 ELEGOO Smart Robot Car',
+        elegooStarterKitUno: '📦 ELEGOO — Kit inicial UNO (completo)',
       },
       path: {
         elegoo: 'Elegoo',
         smartCar: 'Smart Car',
+        starterKitUno: 'Kit UNO inicial',
+      },
+      starter: {
+        unoL02L08: 'Lecciones 2–8 — LED, RGB, entradas, zumbadores, tilt',
+        unoL09L14: 'Lecciones 9–14 — Servo, ultrasonidos, teclado, DHT, joystick, IR',
+        unoL15L21: 'Lecciones 15–21 — Matriz, MPU, PIR, agua, sonido, RFID',
+        unoL22L28: 'Lecciones 22–28 — LCD, 595, serie, fotocelda, displays',
+        unoL29L33: 'Lecciones 29–33 — Motores, rele, paso a paso',
       },
       crumb: {
         lesson1: 'Leccion 1 — motores',
@@ -234,10 +261,19 @@ const dictionaries = {
       },
       group: {
         elegooSmartCar: '🧰 ELEGOO Smart Robot Car',
+        elegooStarterKitUno: '📦 ELEGOO — UNO Starter Kit (komplett)',
       },
       path: {
         elegoo: 'Elegoo',
         smartCar: 'Smart Car',
+        starterKitUno: 'UNO Starter Kit',
+      },
+      starter: {
+        unoL02L08: 'Lektionen 2–8 — LED, RGB, Eingänge, Summer, Kippschalter',
+        unoL09L14: 'Lektionen 9–14 — Servo, Ultraschall, Keypad, DHT, Joystick, IR',
+        unoL15L21: 'Lektionen 15–21 — Matrix, MPU, PIR, Wasser, Sound, RFID',
+        unoL22L28: 'Lektionen 22–28 — LCD, 595, Serial, Fotowiderstand, Anzeigen',
+        unoL29L33: 'Lektionen 29–33 — Motoren, Relais, Schrittmotor',
       },
       crumb: {
         lesson1: 'Lektion 1 — Motoren',
