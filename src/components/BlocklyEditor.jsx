@@ -5,6 +5,9 @@ import { getToolboxConfig } from '../blocks/toolbox';
 import { registerArduinoBlocks } from '../blocks/arduinoBlocks';
 import { registerGenerators } from '../blocks/generators';
 import { arduinoGenerator } from '../blocks/generator';
+import { assertSafeBlocklyXml } from '../blocks/xmlGuard';
+import { getBlocklyMediaUrl } from '../utils/blocklyMediaUrl';
+import { applyBlocklyUiTooltips } from '../utils/blocklyUiTooltips';
 
 registerGenerators();
 
@@ -33,6 +36,7 @@ function debounce(fn, delay) {
 export default function BlocklyEditor({
   onCodeChange,
   xmlToLoad,
+  workspaceResetKey = 0,
   onWorkspaceReady,
   onWorkspaceXmlChange,
   locale = 'fr',
@@ -66,6 +70,7 @@ export default function BlocklyEditor({
 
     const ws = Blockly.inject(divRef.current, {
       toolbox: getToolboxConfig('fr'),
+      media: getBlocklyMediaUrl(),
       scrollbars: true,
       trashcan: true,
       zoom: { controls: true, wheel: true, startScale: 0.9 },
@@ -84,6 +89,8 @@ export default function BlocklyEditor({
 
     if (onWorkspaceReady) onWorkspaceReady(ws);
 
+    applyBlocklyUiTooltips(divRef.current, locale);
+
     const observer = new ResizeObserver(() => Blockly.svgResize(ws));
     observer.observe(divRef.current);
 
@@ -100,12 +107,14 @@ export default function BlocklyEditor({
     if (!ws) return;
     registerArduinoBlocks(locale);
     ws.updateToolbox(getToolboxConfig(locale));
+    applyBlocklyUiTooltips(divRef.current, locale);
   }, [locale]);
 
   useEffect(() => {
     const ws = workspaceRef.current;
     if (!ws || !xmlToLoad) return;
     try {
+      assertSafeBlocklyXml(xmlToLoad);
       ws.clear();
       const dom = Blockly.utils.xml.textToDom(xmlToLoad);
       Blockly.Xml.domToWorkspace(dom, ws);
@@ -113,11 +122,13 @@ export default function BlocklyEditor({
     } catch (e) {
       console.error('XML load error:', e);
     }
-  }, [xmlToLoad, generateCode]);
+  }, [xmlToLoad, workspaceResetKey, generateCode]);
 
   return (
     <div
       ref={divRef}
+      role="application"
+      aria-label="Éditeur de blocs Arduino"
       style={{ width: '100%', height: '100%', minHeight: '400px' }}
     />
   );

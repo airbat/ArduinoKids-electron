@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inoToBlocklyImport, inoToBlocklyXml, looksLikeIno } from './inoToBlocks';
+import { MAX_INO_SIZE, inoToBlocklyImport, inoToBlocklyXml, looksLikeIno } from './inoToBlocks';
 
 describe('inoToBlocklyXml', () => {
   it('detecte un sketch ino', () => {
@@ -175,5 +175,44 @@ describe('inoToBlocklyXml', () => {
     expect(result.report.nativeBlocks).toBeGreaterThan(0);
     expect(result.report.rawCodeBlocks).toBeGreaterThan(0);
     expect(result.report.rawCodeSamples[0]).toContain('customFunction');
+  });
+
+  it('rejette un .ino au-dessus de MAX_INO_SIZE', () => {
+    const padding = 'a'.repeat(MAX_INO_SIZE + 1);
+    expect(() => inoToBlocklyImport(padding)).toThrow(/volumineux/);
+  });
+
+  it('ne boucle pas sur un sketch sans setup/loop', () => {
+    const result = inoToBlocklyImport('int a = 0;\nint b = a;\n');
+    expect(result.xml).toContain('arduino_setup_loop');
+  });
+
+  it('tolere des commentaires en fin de ligne dans le corps', () => {
+    const source = `
+      void setup() { pinMode(13, OUTPUT); // init
+      }
+      void loop() {
+        digitalWrite(13, HIGH); /* on */
+        delay(200);
+      }
+    `;
+    const xml = inoToBlocklyXml(source);
+    expect(xml).toContain('type="digital_write"');
+    expect(xml).toContain('type="wait_ms"');
+  });
+
+  it('ne plante pas sur accolades déséquilibrées', () => {
+    const source = 'void setup() { if (x) { pinMode(1, OUTPUT);\nvoid loop() { delay(100); }';
+    expect(() => inoToBlocklyImport(source)).not.toThrow();
+  });
+
+  it('ne plante pas sur chaînes contenant /* ou //', () => {
+    const source = `
+      void setup() {}
+      void loop() {
+        Serial.println("a /* b */ c // d");
+      }
+    `;
+    expect(() => inoToBlocklyImport(source)).not.toThrow();
   });
 });

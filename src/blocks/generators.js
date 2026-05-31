@@ -115,12 +115,15 @@ export function registerGenerators() {
   arduinoGenerator.forBlock['raw_code'] = function(block) {
     const code = (block.getFieldValue('CODE') || '').trim();
     if (!code) return '';
-    return `  ${code.endsWith(';') ? code : `${code};`}\n`;
+    // Le marqueur /* @@RAW@@ */ permet à ArduinoGenerator.finish() d'exclure
+    // ces lignes de la détection des helpers C++ (éviter qu'un mot dans un
+    // raw_code déclenche l'injection d'un helper inutile).
+    return `  /* @@RAW@@ */ ${code.endsWith(';') ? code : `${code};`}\n`;
   };
 
   arduinoGenerator.forBlock['raw_expression'] = function(block) {
     const expr = (block.getFieldValue('EXPR') || 'true').trim();
-    return [expr, 0];
+    return [`/* @@RAW_EXPR@@ */ (${expr})`, 0];
   };
 
   arduinoGenerator.forBlock['button_pressed'] = function(block) {

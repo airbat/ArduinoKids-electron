@@ -1,5 +1,5 @@
 import * as Blockly from 'blockly/core';
-import { ELEGOO_L6_ROCKER_PREFIX } from './elegooLesson6RockerPrefix.js';
+import { ELEGOO_PREFIXES } from './elegooPrefixes/index.js';
 
 class ArduinoGenerator extends Blockly.CodeGenerator {
   constructor() {
@@ -15,14 +15,33 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
     return code;
   }
 
+  // Retourne le code avec les lignes "raw" (provenant de raw_code/raw_expression)
+  // masquées, afin que la détection des helpers ne se fasse que sur le code
+  // réellement généré par les blocs natifs.
+  _codeWithoutRaw(code) {
+    return code
+      // Supprime les expressions raw entre parenthèses ajoutées par raw_expression
+      .replace(/\/\*\s*@@RAW_EXPR@@\s*\*\/\s*\([^\n]*\)/g, '/* raw_expr */')
+      // Supprime la ligne raw_code (jusqu'à la fin de ligne)
+      .replace(/\/\*\s*@@RAW@@\s*\*\/[^\n]*/g, '/* raw_code */');
+  }
+
+  _stripRawMarkers(code) {
+    return code
+      .replace(/\/\*\s*@@RAW@@\s*\*\/\s*/g, '')
+      .replace(/\/\*\s*@@RAW_EXPR@@\s*\*\/\s*/g, '');
+  }
+
   // Collect all Serial.begin if needed
   finish(code) {
-    const needsSerial = code.includes('Serial.');
+    const scan = this._codeWithoutRaw(code);
+
+    const needsSerial = scan.includes('Serial.');
     if (needsSerial && !code.includes('Serial.begin')) {
       code = code.replace('void setup() {', 'void setup() {\n  Serial.begin(9600);');
     }
 
-    const needsDistanceHelper = code.includes('readDistanceCm(');
+    const needsDistanceHelper = scan.includes('readDistanceCm(');
     if (needsDistanceHelper && !code.includes('float readDistanceCm(')) {
       const helper = `float readDistanceCm(int trigPin, int echoPin) {
   pinMode(trigPin, OUTPUT);
@@ -40,7 +59,7 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
       code = `${helper}${code}`;
     }
 
-    const needsServoHelper = code.includes('writeServoAngle(');
+    const needsServoHelper = scan.includes('writeServoAngle(');
     if (needsServoHelper && !code.includes('void writeServoAngle(')) {
       const helper = `#include <Servo.h>
 
@@ -58,7 +77,7 @@ void writeServoAngle(int pin, int angle) {
       code = `${helper}${code}`;
     }
 
-    const needsDhtHelper = code.includes('readDhtTemperature(') || code.includes('readDhtHumidity(');
+    const needsDhtHelper = scan.includes('readDhtTemperature(') || scan.includes('readDhtHumidity(');
     if (needsDhtHelper && !code.includes('static DHT*')) {
       const helper = `#include <DHT.h>
 
@@ -92,7 +111,7 @@ float readDhtHumidity(int pin, const char* model) {
       code = `${helper}${code}`;
     }
 
-    const needsIrHelper = code.includes('readIrCommand(');
+    const needsIrHelper = scan.includes('readIrCommand(');
     if (needsIrHelper && !code.includes('long readIrCommand(')) {
       const helper = `#include <IRremote.h>
 
@@ -114,7 +133,7 @@ long readIrCommand(int pin) {
       code = `${helper}${code}`;
     }
 
-    const needsNfcHelper = code.includes('readNfcCardPresent(');
+    const needsNfcHelper = scan.includes('readNfcCardPresent(');
     if (needsNfcHelper && !code.includes('bool readNfcCardPresent(')) {
       const helper = `#include <SPI.h>
 #include <MFRC522.h>
@@ -138,7 +157,7 @@ bool readNfcCardPresent(int ssPin, int rstPin) {
       code = `${helper}${code}`;
     }
 
-    const needsKeypadHelper = code.includes('readMembraneKey(');
+    const needsKeypadHelper = scan.includes('readMembraneKey(');
     if (needsKeypadHelper && !code.includes('String readMembraneKey(')) {
       const helper = `#include <Keypad.h>
 
@@ -161,267 +180,11 @@ String readMembraneKey() {
       code = `${helper}${code}`;
     }
 
-    /** Leçon 3 Elegoo : API IRrecv + decode_results (bibliothèque IRremote 2.x comme le zip du kit). */
-    const elegooIrL3CarPrefix = `// Elegoo Smart Car — Leçon 3 Infrared_remote_control_car.ino (IRrecv classique)
-#include <IRremote.h>
 
-#define F 16736925UL
-#define B 16754775UL
-#define L 16720605UL
-#define R 16761405UL
-#define S 16712445UL
-#define UNKNOWN_F 5316027UL
-#define UNKNOWN_B 2747854299UL
-#define UNKNOWN_L 1386468383UL
-#define UNKNOWN_R 553536955UL
-#define UNKNOWN_S 3622325019UL
-#define RECV_PIN 12
-#define ENA 5
-#define ENB 6
-#define IN1 7
-#define IN2 8
-#define IN3 9
-#define IN4 11
-#define carSpeed 250
-
-IRrecv irrecv(RECV_PIN);
-decode_results results;
-unsigned long val;
-unsigned long preMillis;
-
-void forward() {
-  digitalWrite(ENA, HIGH);
-  digitalWrite(ENB, HIGH);
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, HIGH);
-  Serial.println("go forward!");
-}
-
-void back() {
-  digitalWrite(ENA, HIGH);
-  digitalWrite(ENB, HIGH);
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, HIGH);
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, LOW);
-  Serial.println("go back!");
-}
-
-void left() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, HIGH);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, HIGH);
-  Serial.println("go left!");
-}
-
-void right() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, LOW);
-  Serial.println("go right!");
-}
-
-void stop() {
-  digitalWrite(ENA, LOW);
-  digitalWrite(ENB, LOW);
-  Serial.println("STOP!");
-}
-
-`;
-
-    const elegooIrL3BlinkPrefix = `// Elegoo Smart Car — Leçon 3 infrared_Blink.ino (IRrecv classique)
-#include <IRremote.h>
-
-#define RECV_PIN  12
-#define LED       13
-#define L         16738455UL
-#define UNKNOWN_L 1386468383UL
-
-unsigned long val;
-
-IRrecv irrecv(RECV_PIN);
-decode_results results;
-
-`;
-
-    if (code.includes('// elegoo_ir_lesson3_car')) {
-      code = `${elegooIrL3CarPrefix}${code}`;
+    for (const { marker, prefix } of ELEGOO_PREFIXES) {
+      if (code.includes(marker)) code = `${prefix}${code}`;
     }
-    if (code.includes('// elegoo_ir_lesson3_blink')) {
-      code = `${elegooIrL3BlinkPrefix}${code}`;
-    }
-
-    /** Leçon 4 Elegoo : Servo_debug.ino + Obstacle_Avoidance_Car.ino (HC-SR04 A5/A4, servo 3). */
-    const elegooL4ServoDebugPrefix = `// Elegoo Smart Car — Leçon 4 Servo_debug.ino
-#include <Servo.h>
-Servo myservo;
-int minAngle = 700;
-int maxAngle = 2400;
-
-`;
-
-    const elegooL4ObstacleCarPrefix = `// Elegoo Smart Car — Leçon 4 Obstacle_Avoidance_Car.ino
-#include <Servo.h>
-Servo myservo;
-
-int Echo = A4;
-int Trig = A5;
-
-#define ENA 5
-#define ENB 6
-#define IN1 7
-#define IN2 8
-#define IN3 9
-#define IN4 11
-#define carSpeed 250
-int rightDistance = 0, leftDistance = 0, middleDistance = 0;
-
-void forward() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, HIGH);
-  Serial.println("Forward");
-}
-
-void back() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, HIGH);
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, LOW);
-  Serial.println("Back");
-}
-
-void left() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, HIGH);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, HIGH);
-  Serial.println("Left");
-}
-
-void right() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, LOW);
-  Serial.println("Right");
-}
-
-void stop() {
-  digitalWrite(ENA, LOW);
-  digitalWrite(ENB, LOW);
-  Serial.println("Stop!");
-}
-
-int Distance_test() {
-  digitalWrite(Trig, LOW);
-  delayMicroseconds(2);
-  digitalWrite(Trig, HIGH);
-  delayMicroseconds(20);
-  digitalWrite(Trig, LOW);
-  float Fdistance = pulseIn(Echo, HIGH);
-  Fdistance = Fdistance / 58;
-  return (int)Fdistance;
-}
-
-`;
-
-    if (code.includes('// elegoo_lesson4_obstacle_car')) {
-      code = `${elegooL4ObstacleCarPrefix}${code}`;
-    }
-    if (code.includes('// elegoo_lesson4_servo_debug')) {
-      code = `${elegooL4ServoDebugPrefix}${code}`;
-    }
-
-    /** Leçon 5 Elegoo : Line_tracking_car.ino (capteurs ligne 10 / 4 / 2). */
-    const elegooL5LineTrackPrefix = `// Elegoo Smart Car — Leçon 5 Line_tracking_car.ino
-#define LT_R !digitalRead(10)
-#define LT_M !digitalRead(4)
-#define LT_L !digitalRead(2)
-
-#define ENA 5
-#define ENB 6
-#define IN1 7
-#define IN2 8
-#define IN3 9
-#define IN4 11
-
-#define carSpeed 250
-
-void forward() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, HIGH);
-  Serial.println("go forward!");
-}
-
-void back() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, HIGH);
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, LOW);
-  Serial.println("go back!");
-}
-
-void left() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, HIGH);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, HIGH);
-  Serial.println("go left!");
-}
-
-void right() {
-  analogWrite(ENA, carSpeed);
-  analogWrite(ENB, carSpeed);
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, LOW);
-  Serial.println("go right!");
-}
-
-void stop() {
-  digitalWrite(ENA, LOW);
-  digitalWrite(ENB, LOW);
-  Serial.println("Stop!");
-}
-
-`;
-
-    if (code.includes('// elegoo_lesson5_line_track')) {
-      code = `${elegooL5LineTrackPrefix}${code}`;
-    }
-
-    if (code.includes('// elegoo_lesson6_rocker')) {
-      code = `${ELEGOO_L6_ROCKER_PREFIX}${code}`;
-    }
-
-    return code;
+    return this._stripRawMarkers(code);
   }
 }
 

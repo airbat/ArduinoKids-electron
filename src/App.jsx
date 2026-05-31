@@ -6,12 +6,23 @@ import ProjectPicker from './components/ProjectPicker';
 import SerialMonitor from './components/SerialMonitor';
 import FlashPanel from './components/FlashPanel';
 import TutorialPanel from './components/TutorialPanel';
+import SidePanel from './components/SidePanel';
 import ImportReportModal from './components/ImportReportModal';
 import ConfirmModal from './components/ConfirmModal';
 import { examples } from './utils/examples';
-import { Cpu, BookOpen, Trash2, ZoomIn, ZoomOut, RotateCcw, Save, FolderOpen, Upload } from 'lucide-react';
-import { deleteProject, exportProjectPayload, importProjectPayload, listProjects, saveProject } from './storage/projects';
-import { isFsStorageAvailable, listProjectsFs, saveProjectFs, deleteProjectFs } from './storage/projectsFs';
+import {
+  BookOpen,
+  ChevronDown,
+  Cpu,
+  FileText,
+  FolderOpen,
+  PanelRightOpen,
+  Save,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { exportProjectPayload, importProjectPayload } from './storage/projects';
+import { useProjects } from './hooks/useProjects';
 import { clearImportReports, listImportReports, saveImportReport } from './storage/importReports';
 import { SUPPORTED_LOCALES, t } from './i18n';
 import { downloadBlob } from './utils/fileExchange';
@@ -24,41 +35,20 @@ export default function App() {
   const [showExamples, setShowExamples] = useState(false);
   const [showProjects, setShowProjects] = useState(false);
   const [showPanel, setShowPanel] = useState(true);
-  const [panelMode, setPanelMode] = useState('code');
-  const [projects, setProjects] = useState([]);
+  const [sideTab, setSideTab] = useState('code');
+  const [fileMenuOpen, setFileMenuOpen] = useState(false);
+  const [workspaceResetKey, setWorkspaceResetKey] = useState(0);
+  const { projects, save: persistProject, remove: removeProject, refresh: refreshProjects } = useProjects();
   const [currentXml, setCurrentXml] = useState(defaultExample.xml);
   const [locale, setLocale] = useState('fr');
   const [importReports, setImportReports] = useState(() => listImportReports());
   const [showImportReport, setShowImportReport] = useState(false);
   const [confirmModal, setConfirmModal] = useState(null);
   const confirmResolveRef = useRef(null);
-  const workspaceRef = useRef(null);
   const importRef = useRef(null);
-
-  useEffect(() => {
-    const load = async () => {
-      if (isFsStorageAvailable()) {
-        setProjects(await listProjectsFs());
-      } else {
-        setProjects(listProjects());
-      }
-    };
-    load();
-  }, []);
-
-  const handleWorkspaceReady = useCallback((ws) => {
-    workspaceRef.current = ws;
-  }, []);
+  const fileMenuRef = useRef(null);
 
   const handleLoadExample = (ex) => setXmlToLoad(ex.xml);
-
-  const refreshProjects = useCallback(async () => {
-    if (isFsStorageAvailable()) {
-      setProjects(await listProjectsFs());
-    } else {
-      setProjects(listProjects());
-    }
-  }, []);
 
   const openModal = useCallback((opts) => new Promise((resolve) => {
     confirmResolveRef.current = resolve;
@@ -79,7 +69,21 @@ export default function App() {
     if (resolve) resolve(null);
   };
 
+  useEffect(() => {
+    if (!fileMenuOpen) return undefined;
+    const close = (event) => {
+      if (fileMenuRef.current && !fileMenuRef.current.contains(event.target)) {
+        setFileMenuOpen(false);
+      }
+    };
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, [fileMenuOpen]);
+
+  const closeFileMenu = () => setFileMenuOpen(false);
+
   const handleSaveProject = async () => {
+    closeFileMenu();
     const name = await openModal({
       title: 'Sauvegarder',
       message: 'Nom du projet',
@@ -88,12 +92,7 @@ export default function App() {
     });
     if (!name) return;
     const trimmed = (typeof name === 'string' ? name : '').trim() || 'Mon projet Arduino';
-    if (isFsStorageAvailable()) {
-      await saveProjectFs(trimmed, currentXml);
-    } else {
-      saveProject(trimmed, currentXml);
-    }
-    await refreshProjects();
+    await persistProject(trimmed, currentXml);
   };
 
   const handleLoadProject = (project) => {
@@ -101,15 +100,11 @@ export default function App() {
   };
 
   const handleDeleteProject = async (projectId) => {
-    if (isFsStorageAvailable()) {
-      await deleteProjectFs(projectId);
-    } else {
-      deleteProject(projectId);
-    }
-    await refreshProjects();
+    await removeProject(projectId);
   };
 
   const handleExportProject = () => {
+    closeFileMenu();
     const payload = exportProjectPayload({
       name: 'Projet exporte',
       xml: currentXml,
@@ -119,6 +114,7 @@ export default function App() {
   };
 
   const handleImportProject = async (event) => {
+    closeFileMenu();
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
@@ -142,20 +138,16 @@ export default function App() {
   };
 
   const handleClear = async () => {
-    if (!workspaceRef.current) return;
     const ok = await openModal({ title: 'Effacer', message: 'Effacer tous les blocs ?' });
     if (!ok) return;
-    workspaceRef.current.clear();
-    setCode('// Ajoute des blocs pour voir le code !');
+    setXmlToLoad(defaultExample.xml);
+    setCurrentXml(defaultExample.xml);
+    setWorkspaceResetKey((key) => key + 1);
   };
 
-  const handleZoomIn = () => workspaceRef.current?.zoomCenter(1);
-  const handleZoomOut = () => workspaceRef.current?.zoomCenter(-1);
-  const handleResetView = () => {
-    if (workspaceRef.current) {
-      workspaceRef.current.setScale(0.9);
-      workspaceRef.current.scrollCenter();
-    }
+  const openSidePanel = (tab) => {
+    setSideTab(tab);
+    setShowPanel(true);
   };
 
   return (
@@ -169,7 +161,77 @@ export default function App() {
           </div>
         </div>
         <div className="header-actions">
-          <label className="btn btn-toggle" htmlFor="locale-select">
+          <button type="button" className="btn btn-example" onClick={() => setShowExamples(true)}>
+            <BookOpen size={16} aria-hidden />
+            {t(locale, 'ui.examples')}
+          </button>
+
+          <div className="header-menu" ref={fileMenuRef}>
+            <button
+              type="button"
+              className={`btn btn-toggle ${fileMenuOpen ? 'active' : ''}`}
+              aria-expanded={fileMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setFileMenuOpen((open) => !open)}
+            >
+              {t(locale, 'ui.fileMenu')}
+              <ChevronDown size={16} aria-hidden />
+            </button>
+            {fileMenuOpen && (
+              <div className="header-menu-dropdown" role="menu">
+                <button type="button" role="menuitem" className="header-menu-item" onClick={handleSaveProject}>
+                  <Save size={16} aria-hidden />
+                  {t(locale, 'ui.save')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="header-menu-item"
+                  onClick={() => { closeFileMenu(); refreshProjects(); setShowProjects(true); }}
+                >
+                  <FolderOpen size={16} aria-hidden />
+                  {t(locale, 'ui.load')}
+                </button>
+                <button type="button" role="menuitem" className="header-menu-item" onClick={handleExportProject}>
+                  <Upload size={16} aria-hidden />
+                  {t(locale, 'ui.export')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="header-menu-item"
+                  onClick={() => { closeFileMenu(); importRef.current?.click(); }}
+                >
+                  <Upload size={16} aria-hidden />
+                  {t(locale, 'ui.import')}
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className={`btn btn-toggle ${showImportReport ? 'active' : ''}`}
+            onClick={() => setShowImportReport((v) => !v)}
+            aria-label={t(locale, 'ui.importReport')}
+            title={t(locale, 'ui.importReport')}
+          >
+            <FileText size={16} aria-hidden />
+            <span className="btn-label-short">{t(locale, 'ui.importReportShort')}</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-clear"
+            onClick={handleClear}
+            aria-label={t(locale, 'ui.clearWorkspace')}
+            title={t(locale, 'ui.clearWorkspace')}
+          >
+            <Trash2 size={16} aria-hidden />
+            {t(locale, 'ui.clear')}
+          </button>
+
+          <label className="btn btn-toggle locale-select" htmlFor="locale-select">
             {t(locale, 'ui.language')}
             <select
               id="locale-select"
@@ -182,79 +244,50 @@ export default function App() {
               ))}
             </select>
           </label>
-          <button type="button" className="btn btn-example" onClick={() => setShowExamples(true)}>
-            <BookOpen size={16} /> {t(locale, 'ui.examples')}
-          </button>
-          <button type="button" className="btn btn-toggle" onClick={handleSaveProject}>
-            <Save size={16} /> {t(locale, 'ui.save')}
-          </button>
-          <button type="button" className="btn btn-toggle" onClick={() => { refreshProjects(); setShowProjects(true); }}>
-            <FolderOpen size={16} /> {t(locale, 'ui.load')}
-          </button>
-          <button type="button" className="btn btn-toggle" onClick={handleExportProject}>
-            <Upload size={16} /> {t(locale, 'ui.export')}
-          </button>
-          <button type="button" className="btn btn-toggle" onClick={() => importRef.current?.click()}>
-            <Upload size={16} /> {t(locale, 'ui.import')}
-          </button>
-          <button
-            type="button"
-            className={`btn btn-toggle ${showImportReport ? 'active' : ''}`}
-            onClick={() => setShowImportReport((v) => !v)}
-          >
-            🧾 Rapport import
-          </button>
-          <button type="button" className={`btn btn-toggle ${panelMode === 'serial' ? 'active' : ''}`} onClick={() => setPanelMode((m) => (m === 'serial' ? 'code' : 'serial'))}>
-            📟 Moniteur
-          </button>
-          <button type="button" className={`btn btn-toggle ${panelMode === 'flash' ? 'active' : ''}`} onClick={() => setPanelMode((m) => (m === 'flash' ? 'code' : 'flash'))}>
-            ⚡ Flash
-          </button>
-          <button type="button" className={`btn btn-toggle ${panelMode === 'tutorial' ? 'active' : ''}`} onClick={() => setPanelMode((m) => (m === 'tutorial' ? 'code' : 'tutorial'))}>
-            🎓 Tutoriel
-          </button>
+
           <input
             ref={importRef}
             type="file"
             accept=".json,.xml,.ino"
-            style={{ display: 'none' }}
+            className="sr-only"
             onChange={handleImportProject}
           />
-          <button type="button" className="btn btn-clear" onClick={handleClear}>
-            <Trash2 size={16} /> {t(locale, 'ui.clear')}
-          </button>
-          <button
-            type="button"
-            className={`btn btn-toggle ${showPanel ? 'active' : ''}`}
-            onClick={() => setShowPanel((p) => !p)}
-          >
-            {showPanel ? t(locale, 'ui.hideCode') : t(locale, 'ui.showCode')}
-          </button>
         </div>
       </header>
 
       <main className="workspace">
         <div className={`editor-zone ${showPanel ? '' : 'full-width'}`}>
-          <div className="zoom-controls">
-            <button type="button" className="zoom-btn" onClick={handleZoomIn} aria-label="Agrandir" title="Agrandir"><ZoomIn size={16} /></button>
-            <button type="button" className="zoom-btn" onClick={handleResetView} aria-label="Vue normale" title="Vue normale"><RotateCcw size={16} /></button>
-            <button type="button" className="zoom-btn" onClick={handleZoomOut} aria-label="Réduire" title="Réduire"><ZoomOut size={16} /></button>
-          </div>
           <BlocklyEditor
             onCodeChange={setCode}
             xmlToLoad={xmlToLoad}
-            onWorkspaceReady={handleWorkspaceReady}
+            workspaceResetKey={workspaceResetKey}
             onWorkspaceXmlChange={setCurrentXml}
             locale={locale}
           />
         </div>
-        {showPanel && (
-          <div className="code-zone">
-            {panelMode === 'serial' && <SerialMonitor />}
-            {panelMode === 'flash' && <FlashPanel code={code} />}
-            {panelMode === 'tutorial' && <TutorialPanel currentXml={currentXml} />}
-            {panelMode === 'code' && <CodePanel code={code} locale={locale} />}
-          </div>
+
+        {showPanel ? (
+          <SidePanel
+            activeTab={sideTab}
+            onTabChange={setSideTab}
+            onClose={() => setShowPanel(false)}
+            locale={locale}
+          >
+            {sideTab === 'serial' && <SerialMonitor />}
+            {sideTab === 'flash' && <FlashPanel code={code} />}
+            {sideTab === 'tutorial' && <TutorialPanel currentXml={currentXml} />}
+            {sideTab === 'code' && <CodePanel code={code} locale={locale} />}
+          </SidePanel>
+        ) : (
+          <button
+            type="button"
+            className="side-panel-reopen"
+            onClick={() => openSidePanel('code')}
+            aria-label={t(locale, 'ui.showPanel')}
+            title={t(locale, 'ui.showPanel')}
+          >
+            <PanelRightOpen size={20} strokeWidth={2} />
+          </button>
         )}
       </main>
 

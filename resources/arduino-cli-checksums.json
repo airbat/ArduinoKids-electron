@@ -1,1 +1,7 @@
-{}
+{
+  "darwin/x64/arduino-cli": "c5255dd9af245bbbfaded016001a941823632139755df1f67352780dfeb73044",
+  "darwin/arm64/arduino-cli": "fef5c424de81c9f9503f6cf35a6cae3269c8c21b497cca023ee409b2ff53bb84",
+  "linux/x64/arduino-cli": "2e082731f7704672e9e0862e6d30af10fb93b2cd9e48f0e4e0076125ab10dae1",
+  "linux/arm64/arduino-cli": "2d37ab088274039f97e4ecbda6416ca51479224066c29d49cf8ad9d107821170",
+  "win32/x64/arduino-cli.exe": "8f73503f7ac280dc1245b085c4e856c9549eb1e88c2904c777bf229692ee4c39"
+}

@@ -1,3 +1,5 @@
+export const MAX_INO_SIZE = 256 * 1024;
+
 function escapeXml(value) {
   return String(value)
     .replaceAll('&', '&amp;')
@@ -559,7 +561,13 @@ function createImportReport(rootBlock) {
 }
 
 export function inoToBlocklyImport(inoCode) {
-  const source = stripComments(String(inoCode || ''));
+  const raw = String(inoCode || '');
+  if (raw.length > MAX_INO_SIZE) {
+    throw new Error(
+      `Fichier .ino trop volumineux (${raw.length} octets, max ${MAX_INO_SIZE}).`,
+    );
+  }
+  const source = stripComments(raw);
   const context = { symbols: collectDeclaredSymbols(source) };
   const setup = parseSequence(extractFunctionBody(source, 'setup'), context);
   const loop = parseSequence(extractFunctionBody(source, 'loop'), context);

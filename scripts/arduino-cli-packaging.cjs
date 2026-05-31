@@ -1,0 +1,143 @@
+const fs = require('node:fs/promises');
+const path = require('node:path');
+
+const BIN_ROOT = path.resolve(__dirname, '..', 'resources', 'arduino-cli');
+const CHECKSUMS_FILE = path.resolve(__dirname, '..', 'resources', 'arduino-cli-checksums.json');
+
+function getBinaryName(platform) {
+  return platform === 'win32' ? 'arduino-cli.exe' : 'arduino-cli';
+}
+
+function getChecksumKey(platform, arch) {
+  return `${platform}/${arch}/${getBinaryName(platform)}`;
+}
+
+/** Chemins candidats pour un binaire (structure canonique + emplacements legacy). */
+function getCandidatePaths(platform, arch) {
+  const binName = getBinaryName(platform);
+  const candidates = [
+    path.join(BIN_ROOT, platform, arch, binName),
+  ];
+
+  if (platform === 'linux' && arch === 'x64') {
+    candidates.push(path.join(BIN_ROOT, platform, binName));
+  }
+  if (platform === 'win32' && arch === 'x64') {
+    candidates.push(path.join(BIN_ROOT, platform, binName));
+  }
+
+  return candidates;
+}
+
+async function fileExists(filePath) {
+  try {
+    const st = await fs.stat(filePath);
+    return st.isFile() && st.size > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function resolveSourceBinary(platform, arch) {
+  for (const candidate of getCandidatePaths(platform, arch)) {
+    if (await fileExists(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+async function readAllChecksums() {
+  try {
+    const raw = await fs.readFile(CHECKSUMS_FILE, 'utf8');
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
+
+function filterChecksumsForPlatform(allChecksums, platform, arch) {
+  const key = getChecksumKey(platform, arch);
+  if (!allChecksums[key]) {
+    return {};
+  }
+  return { [key]: allChecksums[key] };
+}
+
+/**
+ * Copie le binaire arduino-cli de la plateforme/arch cible dans resources/ du package.
+ * @param {string} resourcesDir  Dossier resources/ à côté de app.asar
+ * @param {string} platform
+ * @param {string} arch
+ */
+async function copyArduinoCliForPlatform(resourcesDir, platform, arch) {
+  const src = await resolveSourceBinary(platform, arch);
+  if (!src) {
+    const binName = getBinaryName(platform);
+    throw new Error(
+      `Binaire arduino-cli introuvable pour ${platform}/${arch}. `
+      + `Attendu : resources/arduino-cli/${platform}/${arch}/${binName}`,
+    );
+  }
+
+  const binName = getBinaryName(platform);
+  const destDir = path.join(resourcesDir, 'arduino-cli', platform, arch);
+  const dest = path.join(destDir, binName);
+
+  await fs.mkdir(destDir, { recursive: true });
+  await fs.copyFile(src, dest);
+  if (platform !== 'win32') {
+    await fs.chmod(dest, 0o755);
+  }
+
+  const allChecksums = await readAllChecksums();
+  const filtered = filterChecksumsForPlatform(allChecksums, platform, arch);
+  const key = getChecksumKey(platform, arch);
+
+  if (!filtered[key]) {
+    throw new Error(
+      `Aucun checksum pour ${key} dans resources/arduino-cli-checksums.json. `
+      + 'Lancez npm run compute:cli-checksums avant le build.',
+    );
+  }
+
+  await fs.writeFile(
+    path.join(resourcesDir, 'arduino-cli-checksums.json'),
+    `${JSON.stringify(filtered, null, 2)}\n`,
+    'utf8',
+  );
+
+  return { src, dest, key };
+}
+
+const PLATFORM_ARCHES = [
+  ['darwin', 'x64'],
+  ['darwin', 'arm64'],
+  ['linux', 'x64'],
+  ['linux', 'arm64'],
+  ['win32', 'x64'],
+];
+
+async function listAvailableBinaries() {
+  const results = [];
+  for (const [platform, arch] of PLATFORM_ARCHES) {
+    const src = await resolveSourceBinary(platform, arch);
+    if (src) {
+      results.push({ platform, arch, src, key: getChecksumKey(platform, arch) });
+    }
+  }
+  return results;
+}
+
+module.exports = {
+  BIN_ROOT,
+  CHECKSUMS_FILE,
+  PLATFORM_ARCHES,
+  getBinaryName,
+  getChecksumKey,
+  getCandidatePaths,
+  resolveSourceBinary,
+  listAvailableBinaries,
+  copyArduinoCliForPlatform,
+  filterChecksumsForPlatform,
+};

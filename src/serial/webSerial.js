@@ -1,32 +1,59 @@
+const ALLOWED_BAUD_RATES = Object.freeze([
+  300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 28800, 38400, 57600, 74880, 115200, 230400,
+]);
+
+const ALLOWED_EOL = Object.freeze({
+  NONE: '',
+  CR: '\r',
+  LF: '\n',
+  CRLF: '\r\n',
+});
+
+export { ALLOWED_BAUD_RATES, ALLOWED_EOL };
+
 export class WebSerialClient {
   constructor() {
     this.port = null;
     this.writer = null;
     this.reader = null;
     this.keepReading = false;
+    this._readPipePromise = null;
+    this._writePipePromise = null;
+    this._decoder = null;
+    this._encoder = null;
   }
 
   isSupported() {
     return typeof navigator !== 'undefined' && !!navigator.serial;
   }
 
-  async connect({ baudRate = 9600, onLine }) {
+  async connect({ baudRate = 9600, onLine } = {}) {
     if (!this.isSupported()) {
       throw new Error('Web Serial API non supportee sur ce navigateur');
+    }
+    if (!ALLOWED_BAUD_RATES.includes(baudRate)) {
+      throw new Error(`Baud rate non supporté : ${baudRate}`);
     }
     this.port = await navigator.serial.requestPort();
     await this.port.open({ baudRate });
 
-    const decoder = new TextDecoderStream();
-    this.port.readable.pipeTo(decoder.writable);
-    const inputStream = decoder.readable;
-    this.reader = inputStream.getReader();
+    this._decoder = new TextDecoderStream();
+    // IMPORTANT : on garde la promesse pour pouvoir l'attendre / attraper les erreurs
+    // à la déconnexion et éviter un "unhandled rejection" quand la stream est fermée.
+    this._readPipePromise = this.port.readable
+      .pipeTo(this._decoder.writable)
+      .catch(() => { /* swallow abort on disconnect */ });
+    this.reader = this._decoder.readable.getReader();
     this.keepReading = true;
-    this.readLoop(onLine);
+    this.readLoop(onLine).catch((error) => {
+      console.warn('Serial readLoop erreur :', error);
+    });
 
-    const encoder = new TextEncoderStream();
-    encoder.readable.pipeTo(this.port.writable);
-    this.writer = encoder.writable.getWriter();
+    this._encoder = new TextEncoderStream();
+    this._writePipePromise = this._encoder.readable
+      .pipeTo(this.port.writable)
+      .catch(() => { /* swallow abort on disconnect */ });
+    this.writer = this._encoder.writable.getWriter();
   }
 
   async readLoop(onLine) {
@@ -43,29 +70,34 @@ export class WebSerialClient {
     }
   }
 
-  async writeLine(text) {
+  async writeLine(text, eol = '\n') {
     if (!this.writer) throw new Error('Pas de port serie connecte');
-    await this.writer.write(`${text}\n`);
+    const suffix = typeof eol === 'string' && Object.values(ALLOWED_EOL).includes(eol) ? eol : '\n';
+    await this.writer.write(`${text}${suffix}`);
   }
 
   async disconnect() {
     this.keepReading = false;
-    try {
-      await this.reader?.cancel();
-    } catch {
-      // ignore
-    }
-    try {
-      this.reader?.releaseLock();
-      this.writer?.releaseLock();
-      await this.port?.close();
-    } catch {
-      // ignore
-    } finally {
-      this.port = null;
-      this.writer = null;
-      this.reader = null;
-    }
+
+    try { await this.reader?.cancel(); } catch { /* ignore */ }
+    try { this.reader?.releaseLock(); } catch { /* ignore */ }
+
+    try { await this.writer?.close(); } catch { /* ignore */ }
+    try { this.writer?.releaseLock(); } catch { /* ignore */ }
+
+    // Attendre la fin des pipes avant de fermer le port pour libérer la ressource.
+    try { await this._readPipePromise; } catch { /* ignore */ }
+    try { await this._writePipePromise; } catch { /* ignore */ }
+
+    try { await this.port?.close(); } catch { /* ignore */ }
+
+    this.port = null;
+    this.writer = null;
+    this.reader = null;
+    this._decoder = null;
+    this._encoder = null;
+    this._readPipePromise = null;
+    this._writePipePromise = null;
   }
 }
 

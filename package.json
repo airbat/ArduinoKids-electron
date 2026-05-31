@@ -9,12 +9,16 @@
     "dev:web": "vite",
     "server": "node server/index.js",
     "build:web": "vite build",
-    "build": "electron-forge package",
+    "prebuild": "node scripts/compute-cli-checksums.mjs",
+    "build": "electron-forge make",
+    "package": "electron-forge package",
     "make": "electron-forge make",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "compute:cli-checksums": "node scripts/compute-cli-checksums.mjs",
+    "prepack": "node scripts/compute-cli-checksums.mjs"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",
@@ -66,5 +70,8 @@
   },
   "config": {
     "forge": "./forge.config.cjs"
+  },
+  "overrides": {
+    "yauzl": "3.3.1"
   }
 }

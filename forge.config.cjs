@@ -1,39 +1,36 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const { FusesPlugin } = require('@electron-forge/plugin-fuses');
 const { FuseV1Options, FuseVersion } = require('@electron/fuses');
-const { MakerSquirrel } = require('@electron-forge/maker-squirrel');
 const { MakerZIP } = require('@electron-forge/maker-zip');
-const { MakerDeb } = require('@electron-forge/maker-deb');
-const { MakerRpm } = require('@electron-forge/maker-rpm');
 const { VitePlugin } = require('@electron-forge/plugin-vite');
-
-function hasBinary(binaryName) {
-  return spawnSync('which', [binaryName], { stdio: 'ignore' }).status === 0;
-}
+const { copyArduinoCliForPlatform } = require('./scripts/arduino-cli-packaging.cjs');
+const { MakerTarGz } = require('./scripts/maker-tar-gz.cjs');
 
 const makers = [
-  new MakerSquirrel({}),
-  new MakerZIP({}, ['darwin', 'linux']),
+  new MakerZIP({}, ['win32']),
+  new MakerTarGz(),
 ];
-
-if (hasBinary('dpkg') && hasBinary('fakeroot')) {
-  makers.push(new MakerDeb({}));
-}
-
-if (hasBinary('rpmbuild')) {
-  makers.push(new MakerRpm({}));
-}
 
 module.exports = {
   packagerConfig: {
-    asar: true,
-    extraResource: [
-      path.resolve(__dirname, 'resources/arduino-cli'),
-      path.resolve(__dirname, 'resources/arduino-cli-checksums.json'),
+    asar: {
+      // Le renderer Vite doit être hors asar pour que loadFile/file:// charge JS/CSS.
+      unpack: '**/.vite/**',
+    },
+    // arduino-cli : copié par plateforme/arch dans afterCopy (pas tout l'arborescence).
+    afterCopy: [
+      (buildPath, _electronVersion, platform, arch, done) => {
+        const resourcesDir = path.join(buildPath, '..');
+        copyArduinoCliForPlatform(resourcesDir, platform, arch)
+          .then(({ key }) => {
+            console.log(`[forge] arduino-cli embarqué pour ${key}`);
+            done();
+          })
+          .catch(done);
+      },
     ],
-    // afterCopy cible resources/app (staging) ; afterComplete = dossier final (zip Linux).
+    // afterComplete : ajoute install.sh dans le dossier final Linux.
     afterComplete: [
       (finalPath, _electronVersion, platform, _arch, done) => {
         if (platform !== 'linux') {

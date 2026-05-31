@@ -1,4 +1,5 @@
 import { useMemo, useState, memo } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getMissingBlocks, tutorials } from '../tutorial/tutorials';
 
 function TutorialPanel({ currentXml }) {
@@ -8,30 +9,40 @@ function TutorialPanel({ currentXml }) {
   const done = missingBlocks.length === 0;
 
   return (
-    <div className="serial-panel">
-      <h3>Mode tutoriel</h3>
-      <div className="serial-logs">
-        <div><strong>Etape:</strong> {step.name}</div>
-        <div>{step.description}</div>
-        <div><strong>Blocs requis:</strong> {step.requiredBlocks.join(', ')}</div>
-        <div>
-          <strong>Statut:</strong> {done ? '✅ Termine' : `❌ Manquant: ${missingBlocks.join(', ')}`}
-        </div>
+    <div className="tool-panel tool-panel--tutorial">
+      <div className="tutorial-step-header">
+        <span className="tutorial-step-badge">
+          Étape {stepIndex + 1} / {tutorials.length}
+        </span>
+        <h4 className="tutorial-step-title">{step.name}</h4>
       </div>
-      <div className="serial-toolbar">
+
+      <div className="tool-panel-logs tutorial-body">
+        <p>{step.description}</p>
+        <p><strong>Blocs requis :</strong> {step.requiredBlocks.join(', ')}</p>
+        <p className={`tutorial-status ${done ? 'is-done' : 'is-pending'}`}>
+          {done ? 'Étape terminée' : `Blocs manquants : ${missingBlocks.join(', ')}`}
+        </p>
+      </div>
+
+      <div className="tool-panel-toolbar">
         <button
-          className="btn btn-toggle"
+          type="button"
+          className="btn btn-toggle btn-compact"
           onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
           disabled={stepIndex === 0}
         >
-          Etape precedente
+          <ChevronLeft size={16} aria-hidden />
+          Précédente
         </button>
         <button
-          className="btn btn-example"
+          type="button"
+          className="btn btn-example btn-compact"
           onClick={() => setStepIndex((i) => Math.min(tutorials.length - 1, i + 1))}
           disabled={stepIndex >= tutorials.length - 1}
         >
-          Etape suivante
+          Suivante
+          <ChevronRight size={16} aria-hidden />
         </button>
       </div>
     </div>

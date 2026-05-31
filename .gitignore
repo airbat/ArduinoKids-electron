@@ -5,6 +5,7 @@ node_modules/
 dist/
 out/
 .vite/
+public/blockly-media/
 
 # Binaires embarqués arduino-cli (artefacts de release, ne pas versionner)
 resources/arduino-cli/

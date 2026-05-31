@@ -2,6 +2,17 @@ import { inoToBlocklyImport, looksLikeIno } from '../importers/inoToBlocks';
 
 export const STORAGE_KEY = 'arduinokids.projects.v1';
 const CURRENT_VERSION = 1;
+export const MAX_PROJECT_NAME_LENGTH = 80;
+
+function sanitizeProjectName(rawName) {
+  if (typeof rawName !== 'string') return 'Projet sans nom';
+  // eslint-disable-next-line no-control-regex
+  const cleaned = rawName.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  if (!cleaned) return 'Projet sans nom';
+  return cleaned.length > MAX_PROJECT_NAME_LENGTH
+    ? cleaned.slice(0, MAX_PROJECT_NAME_LENGTH)
+    : cleaned;
+}
 
 function nowIso() {
   return new Date().toISOString();
@@ -22,7 +33,7 @@ function normalizeProject(project) {
   return {
     version: CURRENT_VERSION,
     id: project.id || `project-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    name: project.name || 'Projet sans nom',
+    name: sanitizeProjectName(project.name),
     xml: project.xml,
     createdAt: project.createdAt || nowIso(),
     updatedAt: project.updatedAt || nowIso(),
@@ -43,7 +54,7 @@ function writeProjects(projects) {
 
 export function saveProject(name, xml) {
   const projects = listProjects();
-  const cleanName = (name || '').trim() || 'Projet sans nom';
+  const cleanName = sanitizeProjectName(name);
 
   const existing = projects.find((p) => p.name === cleanName);
   if (existing) {

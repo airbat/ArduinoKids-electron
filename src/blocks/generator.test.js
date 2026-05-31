@@ -311,4 +311,40 @@ describe('Arduino generator', () => {
     expect(finished).toMatch(/static DHT\*/);
     expect(finished).not.toMatch(/DHT dht\(/);
   });
+
+  it('raw_code ne déclenche pas l injection d un helper (via @@RAW@@)', () => {
+    // Un utilisateur pourrait coller dans raw_code un texte qui contient
+    // le nom d'un helper (sans vouloir l'invoquer). Le marqueur @@RAW@@
+    // doit empêcher l'injection du helper correspondant.
+    const xml = `<xml xmlns="https://developers.google.com/blockly/xml">
+      <block type="arduino_setup_loop" x="40" y="40" deletable="false">
+        <statement name="LOOP">
+          <block type="raw_code">
+            <field name="CODE">// readDhtTemperature(2, "DHT11") doc</field>
+          </block>
+        </statement>
+      </block>
+    </xml>`;
+    const code = generateFromXml(xml);
+    expect(code).not.toContain('static DHT*');
+    expect(code).not.toContain('#include <DHT.h>');
+    // Et il ne doit plus contenir de marqueur @@RAW@@ dans le code final.
+    expect(code).not.toContain('@@RAW@@');
+    expect(code).not.toContain('@@RAW_EXPR@@');
+  });
+
+  it('raw_code réel (non-helper) passe bien tel quel sans marqueur résiduel', () => {
+    const xml = `<xml xmlns="https://developers.google.com/blockly/xml">
+      <block type="arduino_setup_loop" x="40" y="40" deletable="false">
+        <statement name="LOOP">
+          <block type="raw_code">
+            <field name="CODE">customInstruction()</field>
+          </block>
+        </statement>
+      </block>
+    </xml>`;
+    const code = generateFromXml(xml);
+    expect(code).toContain('customInstruction();');
+    expect(code).not.toContain('@@RAW@@');
+  });
 });

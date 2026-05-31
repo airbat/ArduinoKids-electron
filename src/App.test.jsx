@@ -1,13 +1,16 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { STORAGE_KEY } from './storage/projects';
 
 vi.mock('./components/BlocklyEditor', () => ({
-  default: ({ onCodeChange }) => (
-    <button type="button" onClick={() => onCodeChange('void setup() {}\nvoid loop() {}')}>
-      Mock Blockly
-    </button>
+  default: ({ onCodeChange, workspaceResetKey }) => (
+    <div>
+      <button type="button" onClick={() => onCodeChange('void setup() {}\nvoid loop() {}')}>
+        Mock Blockly
+      </button>
+      <span data-testid="workspace-reset-key">{workspaceResetKey}</span>
+    </div>
   ),
 }));
 
@@ -16,6 +19,10 @@ vi.mock('./components/CodePanel', () => ({
 }));
 
 describe('App', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   beforeEach(() => {
     localStorage.clear();
     delete window.arduinoKids;
@@ -23,7 +30,8 @@ describe('App', () => {
 
   it('enregistre un projet dans localStorage', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Enregistrer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Fichier/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Enregistrer/i }));
     const input = await screen.findByPlaceholderText('Mon projet Arduino');
     fireEvent.change(input, { target: { value: 'Projet test' } });
     fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
@@ -36,6 +44,15 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getAllByRole('button', { name: /Exemples/i })[0]);
     expect(screen.getByText(/Choisir un exemple/i)).toBeInTheDocument();
+  });
+
+  it('efface les blocs apres confirmation', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByLabelText('Effacer tous les blocs'));
+    fireEvent.click(await screen.findByLabelText('Confirmer'));
+    await waitFor(() => {
+      expect(screen.getByTestId('workspace-reset-key').textContent).toBe('1');
+    });
   });
 
   it('affiche le code genere dans le panneau', async () => {

@@ -4,17 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "51aba04d7d5a1078",
+        "id": "99b6655e4c71d8ee",
         "type": "tabs",
         "children": [
           {
-            "id": "205dc2c6394fa920",
+            "id": "73dcec34285e2ce3",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "index.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "Nouvel onglet"
+              "title": "index"
             }
           }
         ]
@@ -56,8 +60,22 @@
               "icon": "lucide-bookmark",
               "title": "Signets"
             }
+          },
+          {
+            "id": "92cb9b8519f85d30",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorateur de fichiers"
+            }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "horizontal",
@@ -137,12 +155,13 @@
             "state": {
               "type": "outline",
               "state": {
+                "file": "index.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "Plan"
+              "title": "Plan de index"
             }
           }
         ],
@@ -163,16 +182,19 @@
       "bases:Créer une nouvelle base": false
     }
   },
-  "active": "8f8f076e99873b6c",
+  "active": "73dcec34285e2ce3",
   "lastOpenFiles": [
     "index.md",
+    "architecture/overview.md",
     "architecture/frontend.md",
+    "architecture/data-flow.md",
+    "architecture/backend.md",
+    "Sans titre",
     "meta/overview.canvas",
     "blocks/toolbox.md",
     "blocks/code-generation.md",
     "Sans titre.base",
     "overview.md",
-    "architecture/backend.md",
     "index.md.tmp.32022.1776459353662",
     "meta/lint-report-2026-04-17.md.tmp.32022.1776459349869",
     "meta/lint-report-2026-04-17.md.tmp.32022.1776459290929",
@@ -180,7 +202,6 @@
     "meta/dashboard.md.tmp.32022.1776459256280",
     "architecture/frontend.md.tmp.32022.1776459250093",
     "overview.md.tmp.32022.1776459246136",
-    "overview.md.tmp.32022.1776459244060",
-    "index.md.tmp.32022.1776459238967"
+    "overview.md.tmp.32022.1776459244060"
   ]
 }

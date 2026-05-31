@@ -40,7 +40,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         examples: [
           {
             id: 'starter-uno-l02-blink',
-            name: 'Leçon 2 — Blink',
+            name: 'Blink',
             description:
               'Comme le PDF : LED intégrée (broche 13), clignotement 1 s. Équivalent du sketch Fichier → Exemples → 01.Basics → Blink.',
             imageUrl: U,
@@ -78,7 +78,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l03-led-pwm',
-            name: 'Leçon 3 — LED (PWM)',
+            name: 'LED (PWM)',
             description:
               'Le PDF montre une LED sur breadboard avec résistances ;ici version simplifiée : PWM sur une broche (ex. 9) pour faire varier la luminosité (0 / 128 / 255). Adapte le branchement au schéma du livret.',
             imageUrl: U,
@@ -129,7 +129,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l04-rgb',
-            name: 'Leçon 4 — RGB LED',
+            name: 'RGB LED',
             description:
               'Broches du kit : R=6, G=5, B=3 (cathode commune + PWM). Enchaîne rouge → vert → bleu comme l’idée du fade du dossier RGB_LED.',
             imageUrl: U,
@@ -187,7 +187,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l05-digital-inputs',
-            name: 'Leçon 5 — Entrées numériques',
+            name: 'Entrées numériques',
             description:
               'Comme Digital_Inputs.ino : LED broche 5, boutons en 9 et 8 avec INPUT_PULLUP (appui = LOW).',
             imageUrl: U,
@@ -220,7 +220,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l06-active-buzzer',
-            name: 'Leçon 6 — Buzzer actif',
+            name: 'Buzzer actif',
             description:
               'Version simplifiée du sketch active.ino : buzzer sur 12, train de bips avec digitalWrite (le PDF utilise des durées variables).',
             imageUrl: U,
@@ -270,7 +270,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l07-passive-buzzer',
-            name: 'Leçon 7 — Buzzer passif',
+            name: 'Buzzer passif',
             description:
               'Comme passive_buzzer.ino : note sur la broche 8 avec tone() (fichier pitches.h dans le zip pour une mélodie complète).',
             imageUrl: U,
@@ -307,7 +307,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l08-tilt',
-            name: 'Leçon 8 — Tilt ball switch',
+            name: 'Tilt ball switch',
             description:
               'Comme Ball_Switch.ino : capteur sur 2 (pull-up interne), LED 13 selon l’inclinaison.',
             imageUrl: U,
@@ -366,7 +366,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         examples: [
           {
             id: 'starter-uno-l09-servo',
-            name: 'Leçon 9 — Servomoteur',
+            name: 'Servomoteur',
             description:
               'Comme servo.ino : balayage simplifié 0° → 90° → 180° sur la broche 9 (délai entre positions).',
             imageUrl: U,
@@ -412,7 +412,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l10-ultrasonic',
-            name: 'Leçon 10 — Ultrason HC-SR04',
+            name: 'Ultrason HC-SR04',
             description:
               'Le dossier FR utilise la lib SR04 (Trig=12, Echo=11). Ici : même câblage et formule readDistanceCm du générateur.',
             imageUrl: U,
@@ -440,7 +440,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l11-keypad',
-            name: 'Leçon 11 — Clavier membrane',
+            name: 'Clavier membrane',
             description:
               'Même câblage que custom_keypad.ino (lignes 9–6, colonnes 5–2). Le bloc ajoute la bibliothèque Keypad.',
             imageUrl: U,
@@ -463,7 +463,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l12-dht11',
-            name: 'Leçon 12 — DHT11',
+            name: 'DHT11',
             description:
               'Le zip FR utilise dht_nonblocking ; ce projet génère DHT.h sur la broche 2 (sonde du kit).',
             imageUrl: U,
@@ -492,7 +492,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l13-joystick',
-            name: 'Leçon 13 — Joystick analogique',
+            name: 'Joystick analogique',
             description:
               'Comme Analog_Joystick.ino : SW sur 2 (pull-up), X=A0, Y=A1, valeurs sur le moniteur série.',
             imageUrl: U,
@@ -540,7 +540,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l14-ir',
-            name: 'Leçon 14 — Récepteur IR',
+            name: 'Récepteur IR',
             description:
               'Le dossier FR utilise IRremote 3.x (IrReceiver) ;ici readIrCommand() sur la broche 11 comme base pour afficher un code.',
             imageUrl: U,
@@ -578,7 +578,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         examples: [
           {
             id: 'starter-uno-l15-max7219-hint',
-            name: 'Leçon 15 — Matrice MAX7219 (IDE)',
+            name: 'Matrice MAX7219 (IDE)',
             description:
               'Colle le sketch du zip : Français/code/Lesson 15 MAX7219 LED Dot Matrix Module/MAX7219/MAX7219.ino (bibliothèque LedControl).',
             imageUrl: U,
@@ -600,7 +600,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l16-mpu6050-hint',
-            name: 'Leçon 16 — GY-521 / MPU-6050 (IDE)',
+            name: 'GY-521 / MPU-6050 (IDE)',
             description:
               'Dossier Français/code/Lesson 16 GY-521 Module/MPU-6050/ (accéléro + gyro). Le zip 2023 propose aussi QMI-8658 dans un autre dossier.',
             imageUrl: U,
@@ -622,7 +622,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l17-pir',
-            name: 'Leçon 17 — HC-SR501 (PIR)',
+            name: 'HC-SR501 (PIR)',
             description:
               'Comme HC-SR501.ino : sortie PIR sur 7, LED 13 suit la détection.',
             imageUrl: U,
@@ -651,7 +651,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l18-water',
-            name: 'Leçon 18 — Niveau d’eau',
+            name: 'Niveau d’eau',
             description:
               'Capteur analogique sur A0 (Water_level.ino du zip compare les variations ;ici lecture simple sur le moniteur).',
             imageUrl: U,
@@ -678,7 +678,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l19-rtc-hint',
-            name: 'Leçon 19 — Horloge temps réel DS3231 (IDE)',
+            name: 'Horloge temps réel DS3231 (IDE)',
             description:
               'DS3231_Example.ino dans Lesson 19 Real Time Clock Module (bibliothèque RTClib ou équivalent du zip).',
             imageUrl: U,
@@ -687,7 +687,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l20-sound',
-            name: 'Leçon 20 — Capteur de son',
+            name: 'Capteur de son',
             description:
               'Comme analog_signal_output.ino : signal analogique sur A0.',
             imageUrl: U,
@@ -714,7 +714,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l21-rfid',
-            name: 'Leçon 21 — RC522 RFID',
+            name: 'RC522 RFID',
             description:
               'MFRC522 SS=10, RST=9 (table du MF-RC522_RFID.ino). Affiche un message si une carte est détectée.',
             imageUrl: U,
@@ -767,7 +767,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         examples: [
           {
             id: 'starter-uno-l22-lcd-hint',
-            name: 'Leçon 22 — Écran LCD (IDE)',
+            name: 'Écran LCD (IDE)',
             description:
               'HelloWorld.ino dans Lesson 22 LCD Display — bibliothèque LiquidCrystal, brochage selon PDF.',
             imageUrl: U,
@@ -776,7 +776,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l23-thermometer-hint',
-            name: 'Leçon 23 — Thermomètre (IDE)',
+            name: 'Thermomètre (IDE)',
             description:
               'Thermometer.ino : LCD + capteur de température du kit (voir schéma du PDF).',
             imageUrl: U,
@@ -785,7 +785,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l24-595-led-hint',
-            name: 'Leçon 24 — 8 LED + 74HC595 (IDE)',
+            name: '8 LED + 74HC595 (IDE)',
             description:
               'Eight_LED_with_74HC595_Flash_LED.ino — registre à décalage.',
             imageUrl: U,
@@ -796,7 +796,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l25-serial-hint',
-            name: 'Leçon 25 — Moniteur série (IDE)',
+            name: 'Moniteur série (IDE)',
             description:
               'The_Serial_Monitor.ino : interactions entrée/sortie série comme dans le PDF.',
             imageUrl: U,
@@ -805,7 +805,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l26-photocell',
-            name: 'Leçon 26 — Photocellule',
+            name: 'Photocellule',
             description:
               'Le sketch du zip combine photorésistance + 74HC595 ; ici lecture analogique A0 seule pour débuter.',
             imageUrl: U,
@@ -832,7 +832,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l27-segment-hint',
-            name: 'Leçon 27 — Afficheur 7 seg. + 595 (IDE)',
+            name: 'Afficheur 7 seg. + 595 (IDE)',
             description:
               '_75hc.ino dans Lesson 27 74HC595 And Segment Display.',
             imageUrl: U,
@@ -841,7 +841,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l28-four-digit-hint',
-            name: 'Leçon 28 — 4 digits 7 segments (IDE)',
+            name: '4 digits 7 segments (IDE)',
             description:
               'Four_Digital.ino — affichage multiplexé selon le PDF.',
             imageUrl: U,
@@ -861,7 +861,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         examples: [
           {
             id: 'starter-uno-l29-dc-motor-hint',
-            name: 'Leçon 29 — Moteurs DC + L293D (IDE)',
+            name: 'Moteurs DC + L293D (IDE)',
             description:
               'DC_Motor.ino : broches ENABLE 5, DIRA 3, DIRB 4 — recopie depuis le zip.',
             imageUrl: U,
@@ -870,7 +870,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l30-relay-hint',
-            name: 'Leçon 30 — Relais (IDE)',
+            name: 'Relais (IDE)',
             description:
               'Relay.ino du kit (commande moteur via relais selon le tutoriel).',
             imageUrl: U,
@@ -879,7 +879,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l31-stepper-hint',
-            name: 'Leçon 31 — Moteur pas à pas (IDE)',
+            name: 'Moteur pas à pas (IDE)',
             description: 'stepper_Example.ino — pilote ULN2003 du kit.',
             imageUrl: U,
             imageCredit: creditCommons,
@@ -887,7 +887,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l32-stepper-remote-hint',
-            name: 'Leçon 32 — Pas à pas + télécommande (IDE)',
+            name: 'Pas à pas + télécommande (IDE)',
             description: 'With_Remote.ino + récepteur IR.',
             imageUrl: U,
             imageCredit: creditCommons,
@@ -897,8 +897,8 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
           },
           {
             id: 'starter-uno-l33-encoder-hint',
-            name: 'Leçon 33 — Pas à pas + encodeur (IDE)',
-            description: 'With_Encoder.ino dans le dossier Leçon 33.',
+            name: 'Pas à pas + encodeur (IDE)',
+            description: 'With_Encoder.ino dans le dossier du kit (With_Encoder).',
             imageUrl: U,
             imageCredit: creditCommons,
             xml: hintXml(

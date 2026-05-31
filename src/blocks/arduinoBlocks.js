@@ -2,6 +2,42 @@ import * as Blockly from 'blockly/core';
 import { DEFAULT_LOCALE } from '../i18n';
 import { createAnalogChannelField, createDigitalPinField } from './pinFields';
 
+// ── SÉCURITÉ : bornes pour raw_code et raw_expression ────────────────────────
+// On limite la longueur et le jeu de caractères pour éviter :
+// - Injection massive de code via un copier-coller involontaire
+// - Caractères de contrôle ou exotiques qui casseraient le générateur
+// - Multi-instructions cachées dans un raw_expression (qui attend UNE expression)
+export const RAW_CODE_MAX_LENGTH = 200;
+export const RAW_EXPRESSION_MAX_LENGTH = 120;
+// Autorise ASCII imprimable + espaces courants (tab / espace).
+// Refuse retours-chariot : le bloc raw_code/raw_expression doit rester mono-ligne.
+const RAW_ALLOWED = /^[\u0020-\u007E\t]*$/;
+
+function sanitizeRawValue(value, { maxLength, singleStatement }) {
+  if (typeof value !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  let next = value.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '');
+  next = next.replace(/\r?\n/g, ' ').trim();
+  if (!RAW_ALLOWED.test(next)) {
+    // Retire les caractères hors ASCII imprimable plutôt que de tout rejeter.
+    next = next.replace(/[^\u0020-\u007E\t]/g, '');
+  }
+  if (next.length > maxLength) next = next.slice(0, maxLength);
+  if (singleStatement) {
+    // Pour raw_expression : pas de ';' (éviterait une injection du type `1; system("rm")`)
+    next = next.replace(/;/g, '');
+  }
+  return next;
+}
+
+export function validateRawCode(value) {
+  return sanitizeRawValue(value, { maxLength: RAW_CODE_MAX_LENGTH, singleStatement: false });
+}
+
+export function validateRawExpression(value) {
+  return sanitizeRawValue(value, { maxLength: RAW_EXPRESSION_MAX_LENGTH, singleStatement: true });
+}
+
 // ── COULEURS PAR CATÉGORIE ──────────────────────────────────────────────────
 const COLORS = {
   setup:    '#E74C3C',
@@ -318,10 +354,15 @@ Blockly.Blocks['raw_code'] = {
     this.setColour('#6b7280');
     this.appendDummyInput()
       .appendField('🧩 Code brut')
-      .appendField(new Blockly.FieldTextInput('/* instruction non convertie */'), 'CODE');
+      .appendField(
+        new Blockly.FieldTextInput('/* instruction non convertie */', validateRawCode),
+        'CODE',
+      );
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setTooltip('Instruction importee non reconnue, conservee telle quelle');
+    this.setTooltip(
+      `Instruction importee non reconnue, conservee telle quelle (max ${RAW_CODE_MAX_LENGTH} caracteres, mono-ligne)`,
+    );
   },
 };
 
@@ -330,9 +371,14 @@ Blockly.Blocks['raw_expression'] = {
     this.setColour('#9ca3af');
     this.appendDummyInput()
       .appendField('Expr')
-      .appendField(new Blockly.FieldTextInput('true'), 'EXPR');
+      .appendField(
+        new Blockly.FieldTextInput('true', validateRawExpression),
+        'EXPR',
+      );
     this.setOutput(true, null);
-    this.setTooltip('Expression importee non reconnue');
+    this.setTooltip(
+      `Expression importee non reconnue (max ${RAW_EXPRESSION_MAX_LENGTH} caracteres, une seule expression)`,
+    );
   },
 };
 

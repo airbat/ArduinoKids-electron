@@ -1,5 +1,19 @@
 export const IMPORT_REPORTS_KEY = 'arduinokids.importReports.v1';
 const MAX_REPORTS = 50;
+const MAX_SAMPLE_LENGTH = 200;
+const MAX_SAMPLES_PER_KIND = 10;
+
+function truncateSample(value) {
+  if (typeof value !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  const clean = value.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  return clean.length > MAX_SAMPLE_LENGTH ? `${clean.slice(0, MAX_SAMPLE_LENGTH)}…` : clean;
+}
+
+function truncateSamples(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr.slice(0, MAX_SAMPLES_PER_KIND).map(truncateSample).filter(Boolean);
+}
 
 function safeParse(raw) {
   try {
@@ -26,8 +40,8 @@ function normalizeReport(entry) {
       rawCodeBlocks: Number(entry.report.rawCodeBlocks || 0),
       rawExpressionBlocks: Number(entry.report.rawExpressionBlocks || 0),
       nativeCoverage: Number(entry.report.nativeCoverage || 0),
-      rawCodeSamples: Array.isArray(entry.report.rawCodeSamples) ? entry.report.rawCodeSamples : [],
-      rawExpressionSamples: Array.isArray(entry.report.rawExpressionSamples) ? entry.report.rawExpressionSamples : [],
+      rawCodeSamples: truncateSamples(entry.report.rawCodeSamples),
+      rawExpressionSamples: truncateSamples(entry.report.rawExpressionSamples),
     },
   };
 }

@@ -1,4 +1,5 @@
 import { useState, memo } from 'react';
+import { Cpu, RefreshCw, Upload } from 'lucide-react';
 import { compileSketch, fetchBoards, uploadSketch } from '../api/flashApi';
 
 function FlashPanel({ code }) {
@@ -55,46 +56,80 @@ function FlashPanel({ code }) {
   };
 
   return (
-    <div className="serial-panel">
-      <h3>Flash Arduino</h3>
-      <div className="serial-toolbar">
-        <input
-          className="serial-input"
-          value={fqbn}
-          onChange={(e) => setFqbn(e.target.value)}
-          placeholder="FQBN ex: arduino:avr:uno"
-        />
+    <div className="tool-panel tool-panel--flash">
+      <div className="tool-panel-fields tool-panel-fields--stack">
+        <label className="tool-field tool-field--full">
+          <span className="tool-field-label">Carte (FQBN)</span>
+          <input
+            className="tool-input"
+            value={fqbn}
+            onChange={(e) => setFqbn(e.target.value)}
+            placeholder="arduino:avr:uno"
+            aria-label="Identifiant de carte Arduino"
+            disabled={busy}
+          />
+        </label>
+        <label className="tool-field tool-field--full">
+          <span className="tool-field-label">Port série</span>
+          <div className="tool-field-row">
+            <input
+              className="tool-input"
+              value={port}
+              onChange={(e) => setPort(e.target.value)}
+              placeholder="/dev/ttyUSB0"
+              aria-label="Port série"
+              disabled={busy}
+            />
+            <button
+              type="button"
+              className="btn btn-toggle btn-compact"
+              onClick={handleRefreshBoards}
+              disabled={busy}
+            >
+              <RefreshCw size={16} aria-hidden />
+              Détecter
+            </button>
+          </div>
+        </label>
       </div>
-      <div className="serial-toolbar">
-        <input
-          className="serial-input"
-          value={port}
-          onChange={(e) => setPort(e.target.value)}
-          placeholder="Port ex: /dev/ttyUSB0"
-        />
-        <button type="button" className="btn btn-toggle" onClick={handleRefreshBoards} disabled={busy}>
-          Détecter
-        </button>
-      </div>
+
       {boards.length > 0 && (
-        <div className="serial-logs">
+        <div className="tool-panel-boards" aria-label="Cartes détectées">
           {boards.map((board) => (
-            <div key={board.port?.address ?? board.matching_boards?.[0]?.fqbn ?? JSON.stringify(board)}>
-              {board.port?.address || 'port inconnu'} — {board.matching_boards?.[0]?.fqbn || 'fqbn inconnu'}
-            </div>
+            <button
+              key={board.port?.address ?? board.matching_boards?.[0]?.fqbn ?? JSON.stringify(board)}
+              type="button"
+              className="board-chip"
+              onClick={() => {
+                if (board.port?.address) setPort(board.port.address);
+                if (board.matching_boards?.[0]?.fqbn) setFqbn(board.matching_boards[0].fqbn);
+              }}
+              disabled={busy}
+            >
+              <Cpu size={14} aria-hidden />
+              <span>{board.port?.address || 'port inconnu'}</span>
+              <span className="board-chip-fqbn">{board.matching_boards?.[0]?.fqbn || 'fqbn inconnu'}</span>
+            </button>
           ))}
         </div>
       )}
-      <div className="serial-toolbar">
-        <button type="button" className="btn btn-example" onClick={handleCompile} disabled={busy}>
-          {isCompiling ? 'Compilation...' : 'Compiler'}
+
+      <div className="tool-panel-toolbar">
+        <button type="button" className="btn btn-example btn-compact" onClick={handleCompile} disabled={busy}>
+          {isCompiling ? 'Compilation…' : 'Compiler'}
         </button>
-        <button type="button" className="btn btn-clear" onClick={handleUpload} disabled={busy}>
-          {isUploading ? 'Upload...' : 'Uploader'}
+        <button type="button" className="btn btn-toggle btn-compact" onClick={handleUpload} disabled={busy || !port}>
+          <Upload size={16} aria-hidden />
+          {isUploading ? 'Upload…' : 'Uploader'}
         </button>
       </div>
-      <div className="serial-logs">
-        {logs.map((line, index) => <div key={`log-${index}`}>{line}</div>)}
+
+      <div className="tool-panel-logs serial-logs" aria-live="polite">
+        {logs.length === 0 ? (
+          <p className="tool-panel-empty">Configure la carte et le port, puis compile ou uploade.</p>
+        ) : (
+          logs.map((line, index) => <div key={`log-${index}`} className="log-line">{line}</div>)
+        )}
       </div>
     </div>
   );

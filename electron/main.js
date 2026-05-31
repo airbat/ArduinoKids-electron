@@ -1,16 +1,56 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron';
+import { app, BrowserWindow, ipcMain, session, protocol, net } from 'electron';
 import { existsSync } from 'node:fs';
-import { access, readFile as fsReadFile, writeFile as fsWriteFile, mkdir as fsMkdir } from 'node:fs/promises';
+import { access, readFile as fsReadFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import * as arduinoCli from '../server/arduinoCli.js';
 import { validateSketchPayload } from '../server/validation.js';
 import { verifyBinarySha256 } from './lib/integrity.js';
-import { normalizeError } from './lib/ipcHelpers.js';
+import { createAssertIpcOrigin, registerIpcHandlers } from './lib/ipcHandlers.js';
+import { createProjectsStore } from './lib/projectsStore.js';
 
 app.enableSandbox();
 
-function getAppBuildRoot() {
-  return path.join(app.getAppPath(), '.vite');
+const APP_PROTOCOL = 'app';
+const DEFAULT_RENDERER_NAME = 'main_window';
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: APP_PROTOCOL,
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+    },
+  },
+]);
+
+const ALLOWED_SERIAL_PERMISSIONS = new Set(['serial']);
+
+function getRendererName() {
+  return typeof MAIN_WINDOW_VITE_NAME !== 'undefined' ? MAIN_WINDOW_VITE_NAME : DEFAULT_RENDERER_NAME;
+}
+
+/** Chemins .vite/ — en production les assets sont dans app.asar.unpacked. */
+function resolveVitePath(...segments) {
+  if (!app.isPackaged) {
+    return path.join(app.getAppPath(), '.vite', ...segments);
+  }
+  return path.join(
+    path.dirname(app.getAppPath()),
+    'app.asar.unpacked',
+    '.vite',
+    ...segments,
+  );
+}
+
+function getDevUrl() {
+  return typeof MAIN_WINDOW_VITE_DEV_SERVER_URL !== 'undefined'
+    ? MAIN_WINDOW_VITE_DEV_SERVER_URL || ''
+    : '';
 }
 
 function resolveBundledArduinoCliPath() {
@@ -33,13 +73,20 @@ async function configureArduinoCliBinary() {
     ? path.join(process.resourcesPath, 'arduino-cli-checksums.json')
     : path.join(app.getAppPath(), 'resources', 'arduino-cli-checksums.json');
 
-  if (existsSync(checksumFile)) {
+  if (!existsSync(checksumFile)) {
+    if (app.isPackaged) {
+      throw new Error(`Fichier de checksums manquant: ${checksumFile}`);
+    }
+    console.warn(`Fichier de checksums introuvable en dev: ${checksumFile}`);
+  } else {
     const checksums = JSON.parse(await fsReadFile(checksumFile, 'utf8'));
     const binName = process.platform === 'win32' ? 'arduino-cli.exe' : 'arduino-cli';
     const key = `${process.platform}/${process.arch}/${binName}`;
     const expected = checksums[key];
     if (expected) {
       await verifyBinarySha256(bundledPath, expected);
+    } else if (app.isPackaged) {
+      throw new Error(`Aucun checksum défini pour la plateforme ${key} en build packagé`);
     } else {
       console.warn(`Pas de checksum defini pour la plateforme ${key}`);
     }
@@ -56,192 +103,164 @@ async function configureArduinoCliBinary() {
   }
 }
 
-function assertIpcOrigin(event) {
-  const url = event.senderFrame?.url ?? '';
-  const isFile = url.startsWith('file://');
-  const devUrl = typeof MAIN_WINDOW_VITE_DEV_SERVER_URL !== 'undefined'
-    && MAIN_WINDOW_VITE_DEV_SERVER_URL
-    && url.startsWith(MAIN_WINDOW_VITE_DEV_SERVER_URL);
-  if (!isFile && !devUrl) {
-    throw new Error(`Origine IPC non autorisee : ${url}`);
-  }
-}
-
-function getProjectsFilePath() {
-  return path.join(app.getPath('userData'), 'arduinokids-projects.json');
-}
-
-async function readProjectsFromDisk() {
-  try {
-    const raw = await fsReadFile(getProjectsFilePath(), 'utf8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-async function writeProjectsToDisk(projects) {
-  const filePath = getProjectsFilePath();
-  await fsMkdir(path.dirname(filePath), { recursive: true });
-  await fsWriteFile(filePath, JSON.stringify(projects, null, 2), 'utf8');
-}
-
-function registerIpcHandlers() {
-  ipcMain.handle('health:arduinoCli', async (event) => {
-    try {
-      assertIpcOrigin(event);
-      const version = await arduinoCli.getArduinoCliVersion();
-      return { ok: true, version };
-    } catch (error) {
-      return normalizeError(error);
-    }
-  });
-
-  ipcMain.handle('flash:boards', async (event) => {
-    try {
-      assertIpcOrigin(event);
-      const boards = await arduinoCli.listBoards();
-      return { ok: true, boards };
-    } catch (error) {
-      return normalizeError(error);
-    }
-  });
-
-  ipcMain.handle('flash:compile', async (event, payload) => {
-    try {
-      assertIpcOrigin(event);
-      validateSketchPayload(payload);
-      const result = await arduinoCli.compileSketch(payload);
-      return { ok: true, ...result };
-    } catch (error) {
-      return normalizeError(error);
-    }
-  });
-
-  ipcMain.handle('flash:upload', async (event, payload) => {
-    try {
-      assertIpcOrigin(event);
-      validateSketchPayload(payload, true);
-      const result = await arduinoCli.uploadSketch(payload);
-      return { ok: true, ...result };
-    } catch (error) {
-      return normalizeError(error);
-    }
-  });
-
-  ipcMain.handle('projects:list', async (event) => {
-    try {
-      assertIpcOrigin(event);
-      return { ok: true, projects: await readProjectsFromDisk() };
-    } catch (error) {
-      return normalizeError(error);
-    }
-  });
-
-  ipcMain.handle('projects:save', async (event, { name, xml }) => {
-    try {
-      assertIpcOrigin(event);
-      if (typeof name !== 'string' || !name.trim()) throw new Error('Nom de projet requis');
-      if (typeof xml !== 'string' || !xml.trim()) throw new Error('XML requis');
-      const projects = await readProjectsFromDisk();
-      const now = new Date().toISOString();
-      const existing = projects.find((p) => p.name === name.trim());
-      if (existing) {
-        existing.xml = xml;
-        existing.updatedAt = now;
-      } else {
-        projects.unshift({
-          id: `project-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          name: name.trim(),
-          xml,
-          createdAt: now,
-          updatedAt: now,
-          version: 1,
-        });
-      }
-      await writeProjectsToDisk(projects);
-      return { ok: true };
-    } catch (error) {
-      return normalizeError(error);
-    }
-  });
-
-  ipcMain.handle('projects:delete', async (event, { id }) => {
-    try {
-      assertIpcOrigin(event);
-      const projects = (await readProjectsFromDisk()).filter((p) => p.id !== id);
-      await writeProjectsToDisk(projects);
-      return { ok: true };
-    } catch (error) {
-      return normalizeError(error);
-    }
-  });
-}
-
 let securityHeadersAttached = false;
 
 function attachSecurityHeadersOnce() {
   if (securityHeadersAttached) return;
   securityHeadersAttached = true;
+
+  const devUrl = getDevUrl();
+  const isDev = !app.isPackaged && devUrl;
+
+  // En dev, Vite injecte du HMR via WebSocket ; garder connect-src souple uniquement en dev.
+  const connectSrc = isDev
+    ? "connect-src 'self' ws: wss: http://127.0.0.1:* http://localhost:*"
+    : "connect-src 'self'";
+  // Vite charge ses modules dev avec inline → garder unsafe-inline uniquement en dev.
+  const scriptSrc = isDev ? "script-src 'self' 'unsafe-inline'" : "script-src 'self'";
+
   const csp = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    scriptSrc,
     "style-src 'self' 'unsafe-inline'",
-    'img-src \'self\' data: blob:',
-    "connect-src 'self' ws: wss: http://127.0.0.1:* http://localhost:*",
+    "img-src 'self' data: blob:",
+    connectSrc,
     "font-src 'self' data:",
-    'worker-src blob:',
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
   ].join('; ');
+
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
         'Content-Security-Policy': [csp],
+        'X-Content-Type-Options': ['nosniff'],
+        'Referrer-Policy': ['no-referrer'],
       },
     });
   });
 
-  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
-    callback(permission === 'serial');
+  function isAllowedOrigin(url) {
+    if (!url) return false;
+    if (url.startsWith(`${APP_PROTOCOL}://`)) return true;
+    if (url.startsWith('file://')) return true;
+    if (isDev) {
+      try {
+        return new URL(url).origin === new URL(devUrl).origin;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  const permissionGuard = (requestingOrigin, permission) =>
+    ALLOWED_SERIAL_PERMISSIONS.has(permission) && isAllowedOrigin(requestingOrigin);
+
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
+    const origin = details?.requestingUrl || webContents?.getURL?.() || '';
+    callback(permissionGuard(origin, permission));
+  });
+
+  if (typeof session.defaultSession.setPermissionCheckHandler === 'function') {
+    session.defaultSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
+      return permissionGuard(requestingOrigin, permission);
+    });
+  }
+
+  if (typeof session.defaultSession.setDevicePermissionHandler === 'function') {
+    session.defaultSession.setDevicePermissionHandler((details) => {
+      if (details.deviceType !== 'serial') return false;
+      return isAllowedOrigin(details.origin);
+    });
+  }
+}
+
+function hardenWebContents(contents) {
+  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+
+  contents.on('will-navigate', (event, url) => {
+    const devUrl = getDevUrl();
+    if (url.startsWith('file://') || url.startsWith(`${APP_PROTOCOL}://`)) return;
+    try {
+      const target = new URL(url).origin;
+      if (!app.isPackaged && devUrl && target === new URL(devUrl).origin) return;
+    } catch { /* fallthrough */ }
+    event.preventDefault();
+  });
+
+  contents.on('will-attach-webview', (event) => {
+    event.preventDefault();
+  });
+}
+
+async function registerRendererProtocol(rendererName) {
+  const rendererRoot = path.resolve(resolveVitePath('renderer', rendererName));
+  await protocol.handle(APP_PROTOCOL, (request) => {
+    const { pathname } = new URL(request.url);
+    const relativePath = decodeURIComponent(pathname).replace(/^\/+/, '') || 'index.html';
+    const filePath = path.normalize(path.join(rendererRoot, relativePath));
+    if (!filePath.startsWith(rendererRoot)) {
+      return new Response('Forbidden', { status: 403 });
+    }
+    return net.fetch(pathToFileURL(filePath).href);
   });
 }
 
 function createWindow() {
   attachSecurityHeadersOnce();
 
-  const appBuildRoot = getAppBuildRoot();
   const mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
     webPreferences: {
-      preload: path.join(appBuildRoot, 'build', 'preload.cjs'),
+      preload: resolveVitePath('build', 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      webviewTag: false,
+      spellcheck: false,
     },
   });
 
-  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  mainWindow.webContents.on('will-navigate', (event, url) => {
-    const devUrl = typeof MAIN_WINDOW_VITE_DEV_SERVER_URL !== 'undefined'
-      ? MAIN_WINDOW_VITE_DEV_SERVER_URL
-      : null;
-    if (!url.startsWith('file://') && url !== devUrl) {
-      event.preventDefault();
-    }
-  });
+  hardenWebContents(mainWindow.webContents);
 
-  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
+  const devUrl = getDevUrl();
+  if (devUrl) {
+    mainWindow.loadURL(devUrl);
   } else {
-    mainWindow.loadFile(path.join(appBuildRoot, 'renderer', MAIN_WINDOW_VITE_NAME, 'index.html'));
+    mainWindow.loadURL(`${APP_PROTOCOL}://./index.html`);
   }
 }
 
+app.on('web-contents-created', (_event, contents) => {
+  hardenWebContents(contents);
+});
+
 app.whenReady().then(async () => {
   await configureArduinoCliBinary();
-  registerIpcHandlers();
+
+  if (!getDevUrl()) {
+    await registerRendererProtocol(getRendererName());
+  }
+
+  const projectsStore = createProjectsStore({ userDataDir: app.getPath('userData') });
+  const assertIpcOrigin = createAssertIpcOrigin({
+    devUrl: getDevUrl(),
+    isPackaged: app.isPackaged,
+  });
+
+  registerIpcHandlers({
+    ipcMain,
+    assertIpcOrigin,
+    arduinoCli,
+    validateSketchPayload,
+    projectsStore,
+  });
+
   createWindow();
 
   app.on('activate', () => {
@@ -259,3 +278,7 @@ app.on('window-all-closed', () => {
     app.quit();
   }
 });
+
+export function _homeForRedaction() {
+  return os.homedir();
+}
