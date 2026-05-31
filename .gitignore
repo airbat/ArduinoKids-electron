@@ -15,9 +15,6 @@ coverage/
 .DS_Store
 Thumbs.db
 
-# Mémoire Claude Code
-.remember/
-
 # Fichiers de configuration privée
 .env
 .env.*
@@ -35,3 +32,12 @@ npm-debug.log*
 *.swo
 
 *.local
+
+# Graphify & Obsidian
+graphify-out/
+.obsidian/
+
+# AI & Tools
+.claude
+.remember/
+.rtk
