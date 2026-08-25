@@ -172,7 +172,7 @@ label.btn-toggle:focus-within {
   cursor: pointer;
 }
 .editor-zone.full-width { flex: 1; }
-/* Side panel (code, serial, flash, tutorial) */
+/* Side panel (code, board, serial, flash, tutorial) */
 .side-panel {
   width: var(--side-panel-w);
   min-width: 320px;
@@ -361,6 +361,7 @@ label.btn-toggle:focus-within {
 }
 .connection-badge.is-on { color: var(--success); border-color: rgba(46, 204, 113, 0.45); background: rgba(46, 204, 113, 0.1); }
 .tool-panel-boards { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; max-height: 120px; overflow-y: auto; }
+.tool-panel-boards--fill { max-height: none; flex: 1; min-height: 0; }
 .board-chip {
   display: flex;
   align-items: center;
@@ -378,6 +379,10 @@ label.btn-toggle:focus-within {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .board-chip:hover:not(:disabled) { border-color: var(--primary); background: rgba(255, 107, 53, 0.08); }
+.board-chip.is-selected {
+  border-color: var(--success);
+  background: rgba(46, 204, 113, 0.12);
+}
 .board-chip-fqbn { margin-left: auto; color: var(--text-muted); font-size: 0.7rem; }
 .tutorial-step-header { flex-shrink: 0; }
 .tutorial-step-badge {

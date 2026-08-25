@@ -5,6 +5,7 @@ import ExamplePicker from './components/ExamplePicker';
 import ProjectPicker from './components/ProjectPicker';
 import SerialMonitor from './components/SerialMonitor';
 import FlashPanel from './components/FlashPanel';
+import BoardPanel from './components/BoardPanel';
 import TutorialPanel from './components/TutorialPanel';
 import SidePanel from './components/SidePanel';
 import ImportReportModal from './components/ImportReportModal';
@@ -23,6 +24,7 @@ import {
 } from 'lucide-react';
 import { exportProjectPayload, importProjectPayload } from './storage/projects';
 import { useProjects } from './hooks/useProjects';
+import { useBoardConnection } from './hooks/useBoardConnection';
 import { clearImportReports, listImportReports, saveImportReport } from './storage/importReports';
 import { SUPPORTED_LOCALES, t } from './i18n';
 import { downloadBlob } from './utils/fileExchange';
@@ -39,6 +41,7 @@ export default function App() {
   const [fileMenuOpen, setFileMenuOpen] = useState(false);
   const [workspaceResetKey, setWorkspaceResetKey] = useState(0);
   const { projects, save: persistProject, remove: removeProject, refresh: refreshProjects } = useProjects();
+  const board = useBoardConnection();
   const [currentXml, setCurrentXml] = useState(defaultExample.xml);
   const [locale, setLocale] = useState('fr');
   const [importReports, setImportReports] = useState(() => listImportReports());
@@ -273,8 +276,24 @@ export default function App() {
             onClose={() => setShowPanel(false)}
             locale={locale}
           >
-            {sideTab === 'serial' && <SerialMonitor />}
-            {sideTab === 'flash' && <FlashPanel code={code} />}
+            {sideTab === 'board' && (
+              <BoardPanel
+                fqbn={board.fqbn}
+                onFqbnChange={board.setFqbn}
+                port={board.port}
+                boards={board.boards}
+                status={board.status}
+                detecting={board.detecting}
+                onDetect={board.detect}
+                onSelectBoard={board.selectBoard}
+              />
+            )}
+            {sideTab === 'serial' && (
+              <SerialMonitor port={board.port} usbFilter={board.usbFilter} />
+            )}
+            {sideTab === 'flash' && (
+              <FlashPanel code={code} fqbn={board.fqbn} port={board.port} />
+            )}
             {sideTab === 'tutorial' && <TutorialPanel currentXml={currentXml} />}
             {sideTab === 'code' && <CodePanel code={code} locale={locale} />}
           </SidePanel>

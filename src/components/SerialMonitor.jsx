@@ -9,7 +9,7 @@ const EOL_CHOICES = [
   { value: 'NONE', label: 'Aucun' },
 ];
 
-function SerialMonitor() {
+function SerialMonitor({ port = '', usbFilter = null }) {
   const [baudRate, setBaudRate] = useState(9600);
   const [eol, setEol] = useState('LF');
   const [connected, setConnected] = useState(false);
@@ -34,9 +34,10 @@ function SerialMonitor() {
       await webSerialClient.connect({
         baudRate: Number(baudRate),
         onLine: (line) => addLog(`[RX] ${line}`),
+        usbFilter,
       });
       setConnected(true);
-      addLog('Connecté au port série');
+      addLog(port ? `Connecté au port série (${port})` : 'Connecté au port série');
     } catch (error) {
       addLog(`[ERR] ${error.message}`);
     }
@@ -82,7 +83,7 @@ function SerialMonitor() {
           <span>{connected ? 'Connecté' : 'Déconnecté'}</span>
         </div>
         {!connected ? (
-          <button type="button" className="btn btn-example btn-compact" onClick={handleConnect}>
+          <button type="button" className="btn btn-example btn-compact" onClick={handleConnect} disabled={!port}>
             <Plug size={16} aria-hidden />
             Connecter
           </button>
@@ -102,6 +103,12 @@ function SerialMonitor() {
           <Trash2 size={16} />
         </button>
       </div>
+
+      {port ? (
+        <p className="connection-badge">Port : {port}</p>
+      ) : (
+        <p className="tool-panel-empty">Choisis une carte dans l’onglet Carte pour te connecter.</p>
+      )}
 
       <div className="tool-panel-fields">
         <label className="tool-field">

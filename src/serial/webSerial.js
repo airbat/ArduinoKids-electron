@@ -11,6 +11,17 @@ const ALLOWED_EOL = Object.freeze({
 
 export { ALLOWED_BAUD_RATES, ALLOWED_EOL };
 
+export function pickGrantedSerialPort(ports, usbFilter) {
+  if (!Array.isArray(ports) || ports.length === 0) return null;
+  if (!usbFilter?.usbVendorId) return ports.length === 1 ? ports[0] : null;
+  return ports.find((port) => {
+    const info = typeof port.getInfo === 'function' ? port.getInfo() : {};
+    if (info.usbVendorId !== usbFilter.usbVendorId) return false;
+    if (usbFilter.usbProductId != null && info.usbProductId !== usbFilter.usbProductId) return false;
+    return true;
+  }) || null;
+}
+
 export class WebSerialClient {
   constructor() {
     this.port = null;
@@ -27,14 +38,20 @@ export class WebSerialClient {
     return typeof navigator !== 'undefined' && !!navigator.serial;
   }
 
-  async connect({ baudRate = 9600, onLine } = {}) {
+  async connect({ baudRate = 9600, onLine, usbFilter } = {}) {
     if (!this.isSupported()) {
       throw new Error('Web Serial API non supportee sur ce navigateur');
     }
     if (!ALLOWED_BAUD_RATES.includes(baudRate)) {
       throw new Error(`Baud rate non supporté : ${baudRate}`);
     }
-    this.port = await navigator.serial.requestPort();
+    const granted = typeof navigator.serial.getPorts === 'function'
+      ? await navigator.serial.getPorts()
+      : [];
+    this.port = pickGrantedSerialPort(granted, usbFilter)
+      || await navigator.serial.requestPort(
+        usbFilter?.usbVendorId ? { filters: [usbFilter] } : {},
+      );
     await this.port.open({ baudRate });
 
     this._decoder = new TextDecoderStream();

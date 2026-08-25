@@ -18,4 +18,11 @@ describe('i18n', () => {
     expect(t('fr', 'examples.cat.led')).toContain('LED');
     expect(t('en', 'examples.cat.displays')).toContain('Displays');
   });
+
+  it('traduit l’onglet Carte dans les 4 locales', () => {
+    expect(t('fr', 'ui.tabBoard')).toBe('Carte');
+    expect(t('en', 'ui.tabBoard')).toBe('Board');
+    expect(t('es', 'ui.tabBoard')).toBe('Placa');
+    expect(t('de', 'ui.tabBoard')).toBe('Platine');
+  });
 });

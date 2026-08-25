@@ -1,8 +1,9 @@
-import { Code2, GraduationCap, PanelRightClose, Terminal, Zap } from 'lucide-react';
+import { Code2, Cpu, GraduationCap, PanelRightClose, Terminal, Zap } from 'lucide-react';
 import { t } from '../i18n';
 
 const TABS = [
   { id: 'code', icon: Code2, labelKey: 'ui.tabCode' },
+  { id: 'board', icon: Cpu, labelKey: 'ui.tabBoard' },
   { id: 'serial', icon: Terminal, labelKey: 'ui.tabSerial' },
   { id: 'flash', icon: Zap, labelKey: 'ui.tabFlash' },
   { id: 'tutorial', icon: GraduationCap, labelKey: 'ui.tabTutorial' },

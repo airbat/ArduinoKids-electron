@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { asBoardList, boardFqbn, boardPortAddress } from './boardList';
+import {
+  asBoardList,
+  boardFqbn,
+  boardPortAddress,
+  boardUsbFilter,
+  DEFAULT_ARDUINOKIDS_FQBN,
+  filterArduinoKidsBoards,
+  preferredArduinoKidsFqbn,
+} from './boardList';
 
 describe('boardList', () => {
   it('déplie detected_ports (format arduino-cli actuel)', () => {
@@ -31,5 +39,43 @@ describe('boardList', () => {
     expect(asBoardList(null)).toEqual([]);
     expect(asBoardList({})).toEqual([]);
     expect(boardPortAddress(undefined)).toBe('');
+  });
+
+  it('ne garde que les ports série compatibles ArduinoKids', () => {
+    const list = filterArduinoKidsBoards([
+      {
+        port: { address: '/dev/ttyACM0', protocol: 'serial' },
+        matching_boards: [{ fqbn: 'arduino:avr:uno' }],
+      },
+      {
+        port: { address: '/dev/ttyUSB0', protocol: 'serial' },
+        matching_boards: [],
+      },
+      {
+        port: { address: 'network', protocol: 'network' },
+        matching_boards: [{ fqbn: 'arduino:avr:uno' }],
+      },
+      {
+        port: { address: '/dev/ttyUSB1', protocol: 'serial' },
+        matching_boards: [{ fqbn: 'esp32:esp32:esp32' }],
+      },
+    ]);
+    expect(list.map(boardPortAddress)).toEqual(['/dev/ttyACM0', '/dev/ttyUSB0']);
+  });
+
+  it('préfère un FQBN ArduinoKids et lit les IDs USB', () => {
+    const board = {
+      port: {
+        address: '/dev/ttyACM0',
+        properties: { vid: '0x2341', pid: '0x0043' },
+      },
+      matching_boards: [
+        { fqbn: 'esp32:esp32:esp32' },
+        { fqbn: 'arduino:avr:nano' },
+      ],
+    };
+    expect(preferredArduinoKidsFqbn(board)).toBe('arduino:avr:nano');
+    expect(boardUsbFilter(board)).toEqual({ usbVendorId: 0x2341, usbProductId: 0x0043 });
+    expect(preferredArduinoKidsFqbn({})).toBe(DEFAULT_ARDUINOKIDS_FQBN);
   });
 });
