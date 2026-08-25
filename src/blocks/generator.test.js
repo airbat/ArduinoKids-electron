@@ -3,6 +3,7 @@ import * as Blockly from 'blockly/core';
 import { registerArduinoBlocks } from './arduinoBlocks';
 import { arduinoGenerator } from './generator';
 import { registerGenerators } from './generators';
+import { ELEGOO_PREFIXES } from './elegooPrefixes/index.js';
 import { examples } from '../utils/examples';
 
 function generateFromXml(xmlText) {
@@ -346,5 +347,81 @@ describe('Arduino generator', () => {
     const code = generateFromXml(xml);
     expect(code).toContain('customInstruction();');
     expect(code).not.toContain('@@RAW@@');
+  });
+
+  it('injecte les définitions Elegoo quand on n’ajoute que le bloc setup ou que le bloc boucle', () => {
+    const cases = [
+      {
+        setup: 'elegoo_ir_lesson3_blink_setup',
+        loop: 'elegoo_ir_lesson3_blink_loop',
+        mustContain: ['#include <IRremote.h>', '#define LED', 'IRrecv irrecv'],
+      },
+      {
+        setup: 'elegoo_ir_lesson3_car_setup',
+        loop: 'elegoo_ir_lesson3_car_loop',
+        mustContain: ['#include <IRremote.h>', 'void forward()', 'unsigned long preMillis'],
+      },
+      {
+        setup: 'elegoo_l4_servo_debug_setup',
+        loop: 'elegoo_l4_servo_debug_loop',
+        mustContain: [
+          '#include <Servo.h>',
+          'Servo myservo',
+          'int minAngle = 700',
+          'int maxAngle = 2400',
+        ],
+      },
+      {
+        setup: 'elegoo_l4_obstacle_car_setup',
+        loop: 'elegoo_l4_obstacle_car_loop',
+        mustContain: ['Servo myservo', 'int Echo = A4', 'int Distance_test()'],
+      },
+      {
+        setup: 'elegoo_l5_line_track_setup',
+        loop: 'elegoo_l5_line_track_loop',
+        mustContain: ['#define LT_M', 'void forward()', '#define carSpeed 250'],
+      },
+      {
+        setup: 'elegoo_l6_rocker_setup',
+        loop: 'elegoo_l6_rocker_loop',
+        mustContain: ['Servo servo', 'void line_teacking_mode()', 'void getBTData()'],
+      },
+    ];
+
+    const xmlWith = (slot, type) => `<xml xmlns="https://developers.google.com/blockly/xml">
+      <block type="arduino_setup_loop" x="40" y="40" deletable="false">
+        <statement name="${slot}">
+          <block type="${type}"></block>
+        </statement>
+      </block>
+    </xml>`;
+
+    for (const { setup, loop, mustContain } of cases) {
+      const setupCode = generateFromXml(xmlWith('SETUP', setup));
+      const loopCode = generateFromXml(xmlWith('LOOP', loop));
+      for (const snippet of mustContain) {
+        expect(setupCode, `${setup} doit définir ${snippet}`).toContain(snippet);
+        expect(loopCode, `${loop} doit définir ${snippet}`).toContain(snippet);
+      }
+    }
+  });
+
+  it('enregistre tous les blocs Elegoo à préfixe dans ELEGOO_PREFIXES.blockTypes', () => {
+    const covered = new Set(ELEGOO_PREFIXES.flatMap((entry) => entry.blockTypes));
+    const selfContained = /^elegoo_(l298n_|serial_|bt_lesson2_)/;
+    const prefixBlocks = Object.keys(arduinoGenerator.forBlock).filter((type) =>
+      type.startsWith('elegoo_') && !selfContained.test(type)
+    );
+    expect(prefixBlocks.length).toBeGreaterThan(0);
+    for (const type of prefixBlocks) {
+      expect(covered.has(type), `${type} doit être listé dans ELEGOO_PREFIXES`).toBe(true);
+    }
+  });
+
+  it('n injecte le préfixe servo debug qu’une seule fois si setup et boucle sont présents', () => {
+    const xml = examples.find((ex) => ex.id === 'elegoo-l4-servo-debug').xml;
+    const code = generateFromXml(xml);
+    expect(code.split('Servo myservo').length - 1).toBe(1);
+    expect(code.split('#include <Servo.h>').length - 1).toBe(1);
   });
 });

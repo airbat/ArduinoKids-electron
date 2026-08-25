@@ -32,6 +32,20 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
       .replace(/\/\*\s*@@RAW_EXPR@@\s*\*\/\s*/g, '');
   }
 
+  workspaceToCode(workspace) {
+    this._usedBlockTypes = new Set();
+    if (workspace && typeof workspace.getAllBlocks === 'function') {
+      for (const block of workspace.getAllBlocks(false)) {
+        this._usedBlockTypes.add(block.type);
+      }
+    }
+    try {
+      return super.workspaceToCode(workspace);
+    } finally {
+      this._usedBlockTypes = new Set();
+    }
+  }
+
   // Collect all Serial.begin if needed
   finish(code) {
     const scan = this._codeWithoutRaw(code);
@@ -181,8 +195,11 @@ String readMembraneKey() {
     }
 
 
-    for (const { marker, prefix } of ELEGOO_PREFIXES) {
-      if (code.includes(marker)) code = `${prefix}${code}`;
+    const usedTypes = this._usedBlockTypes ?? new Set();
+    for (const { marker, prefix, blockTypes = [] } of ELEGOO_PREFIXES) {
+      const neededByMarker = code.includes(marker);
+      const neededByBlock = blockTypes.some((type) => usedTypes.has(type));
+      if (neededByMarker || neededByBlock) code = `${prefix}${code}`;
     }
     return this._stripRawMarkers(code);
   }
