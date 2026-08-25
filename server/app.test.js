@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.js';
-import { validateSketchPayload } from './validation.js';
+import { validateSerialConnect, validateSerialWrite, validateSketchPayload } from './validation.js';
 
 function buildMockServices() {
   return {
@@ -95,5 +95,26 @@ describe('validateSketchPayload', () => {
     expect(() =>
       validateSketchPayload({ sketch: 'x'.repeat(2 * 1024 * 1024 + 1), fqbn: 'arduino:avr:uno' }),
     ).toThrow(/sketch trop volumineux/);
+  });
+});
+
+describe('validateSerialConnect', () => {
+  it('accepte un port et un baud valides', () => {
+    expect(() => validateSerialConnect({ port: '/dev/ttyACM0', baudRate: 9600 })).not.toThrow();
+  });
+
+  it('accepte un port macOS cu.usbserial', () => {
+    expect(() => validateSerialConnect({
+      port: '/dev/cu.usbserial-A1B2C3D4',
+      baudRate: 9600,
+    })).not.toThrow();
+  });
+
+  it('refuse un baud inconnu', () => {
+    expect(() => validateSerialConnect({ port: '/dev/ttyACM0', baudRate: 123 })).toThrow(/baud/);
+  });
+
+  it('refuse un texte trop long', () => {
+    expect(() => validateSerialWrite({ text: 'x'.repeat(501) })).toThrow(/trop long/);
   });
 });

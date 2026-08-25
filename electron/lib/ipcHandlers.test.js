@@ -129,4 +129,33 @@ describe('registerIpcHandlers', () => {
     expect(res.error).toMatch(/interdite/);
     expect(d.arduinoCli.uploadSketch).not.toHaveBeenCalled();
   });
+
+  it('serial:connect démarre le monitor après validation', async () => {
+    const rec = makeIpcMainRecorder();
+    const d = deps();
+    const serialMonitor = {
+      start: vi.fn(async () => {}),
+      stop: vi.fn(),
+      write: vi.fn(),
+    };
+    registerIpcHandlers({
+      ipcMain: rec.ipcMain,
+      assertIpcOrigin: () => {},
+      ...d,
+      serialMonitor,
+    });
+    const event = {
+      senderFrame: { url: 'file:///x.html' },
+      sender: { isDestroyed: () => false, send: vi.fn() },
+    };
+    const res = await rec.handlers.get('serial:connect')(event, {
+      port: '/dev/ttyACM0',
+      baudRate: 9600,
+    });
+    expect(res.ok).toBe(true);
+    expect(serialMonitor.start).toHaveBeenCalledWith(expect.objectContaining({
+      port: '/dev/ttyACM0',
+      baudRate: 9600,
+    }));
+  });
 });

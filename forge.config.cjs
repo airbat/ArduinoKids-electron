@@ -4,7 +4,8 @@ const { FusesPlugin } = require('@electron-forge/plugin-fuses');
 const { FuseV1Options, FuseVersion } = require('@electron/fuses');
 const { MakerZIP } = require('@electron-forge/maker-zip');
 const { VitePlugin } = require('@electron-forge/plugin-vite');
-const { copyArduinoCliForPlatform } = require('./scripts/arduino-cli-packaging.cjs');
+const { copyArduinoResourcesForPlatform } = require('./scripts/arduino-cli-packaging.cjs');
+const { parseBundleMode } = require('./scripts/bundle-mode.cjs');
 const { MakerTarGz } = require('./scripts/maker-tar-gz.cjs');
 
 const makers = [
@@ -22,9 +23,9 @@ module.exports = {
     afterCopy: [
       (buildPath, _electronVersion, platform, arch, done) => {
         const resourcesDir = path.join(buildPath, '..');
-        copyArduinoCliForPlatform(resourcesDir, platform, arch)
-          .then(({ key }) => {
-            console.log(`[forge] arduino-cli embarqué pour ${key}`);
+        copyArduinoResourcesForPlatform(resourcesDir, platform, arch, parseBundleMode())
+          .then(({ key, mode, runtimeCopied }) => {
+            console.log(`[forge] arduino-cli embarqué pour ${key} (bundle=${mode}, runtime=${runtimeCopied})`);
             done();
           })
           .catch(done);

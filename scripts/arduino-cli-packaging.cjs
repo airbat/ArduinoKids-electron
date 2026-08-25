@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { parseBundleMode, BUNDLE_MODE_FILE } = require('./bundle-mode.cjs');
 
 const BIN_ROOT = path.resolve(__dirname, '..', 'resources', 'arduino-cli');
 const CHECKSUMS_FILE = path.resolve(__dirname, '..', 'resources', 'arduino-cli-checksums.json');
@@ -110,6 +111,61 @@ async function copyArduinoCliForPlatform(resourcesDir, platform, arch) {
   return { src, dest, key };
 }
 
+function getArduinoRuntimeRoots() {
+  const root = path.resolve(__dirname, '..', 'resources');
+  return {
+    data: path.join(root, 'arduino-data'),
+    user: path.join(root, 'arduino-user'),
+  };
+}
+
+function avrCorePresentIn(dataDir) {
+  return path.join(dataDir, 'packages', 'arduino', 'hardware', 'avr');
+}
+
+async function pathExists(filePath) {
+  try {
+    await fs.access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function writeBundleModeFile(resourcesDir, mode) {
+  await fs.writeFile(
+    path.join(resourcesDir, BUNDLE_MODE_FILE),
+    `${JSON.stringify({ mode }, null, 2)}\n`,
+    'utf8',
+  );
+}
+
+async function copyArduinoRuntimeIfFull(resourcesDir, mode, roots = getArduinoRuntimeRoots()) {
+  if (mode !== 'full') return { copied: false };
+  const { data, user } = roots;
+  const avrMarker = avrCorePresentIn(data);
+  if (!(await pathExists(avrMarker))) {
+    throw new Error(
+      'Bundle full : cœur arduino:avr introuvable. Lancez `npm run vendor:avr` puis `npm run make:full`.',
+    );
+  }
+  await fs.cp(data, path.join(resourcesDir, 'arduino-data'), { recursive: true });
+  if (await pathExists(path.join(user, 'libraries'))) {
+    await fs.cp(user, path.join(resourcesDir, 'arduino-user'), { recursive: true });
+  }
+  return { copied: true };
+}
+
+/**
+ * Binaire CLI + marqueur netinstall/full + runtime AVR si full.
+ */
+async function copyArduinoResourcesForPlatform(resourcesDir, platform, arch, mode = parseBundleMode()) {
+  const cli = await copyArduinoCliForPlatform(resourcesDir, platform, arch);
+  await writeBundleModeFile(resourcesDir, mode);
+  const runtime = await copyArduinoRuntimeIfFull(resourcesDir, mode);
+  return { ...cli, mode, runtimeCopied: runtime.copied };
+}
+
 const PLATFORM_ARCHES = [
   ['darwin', 'x64'],
   ['darwin', 'arm64'],
@@ -139,5 +195,9 @@ module.exports = {
   resolveSourceBinary,
   listAvailableBinaries,
   copyArduinoCliForPlatform,
+  copyArduinoResourcesForPlatform,
+  copyArduinoRuntimeIfFull,
+  writeBundleModeFile,
+  getArduinoRuntimeRoots,
   filterChecksumsForPlatform,
 };

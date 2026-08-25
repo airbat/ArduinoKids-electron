@@ -9,6 +9,11 @@ public/blockly-media/
 
 # Binaires embarqués arduino-cli (artefacts de release, ne pas versionner)
 resources/arduino-cli/
+# Cœur AVR + libs (générés par npm run vendor:avr)
+resources/arduino-data/
+resources/arduino-user/
+resources/arduino-downloads/
+resources/arduino-cli-vendor.yaml
 
 # Artefacts de dev
 coverage/

@@ -1,5 +1,12 @@
-import { useEffect, useMemo, useState, memo } from 'react';
+import { useEffect, useMemo, useRef, useState, memo } from 'react';
 import { Circle, Plug, PlugZap, Send, Trash2 } from 'lucide-react';
+import {
+  connectCliSerial,
+  disconnectCliSerial,
+  isCliSerialAvailable,
+  subscribeCliSerial,
+  writeCliSerial,
+} from '../api/serialApi';
 import { ALLOWED_BAUD_RATES, ALLOWED_EOL, webSerialClient } from '../serial/webSerial';
 
 const EOL_CHOICES = [
@@ -13,15 +20,26 @@ function SerialMonitor({ port = '', usbFilter = null }) {
   const [baudRate, setBaudRate] = useState(9600);
   const [eol, setEol] = useState('LF');
   const [connected, setConnected] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const [logs, setLogs] = useState([]);
   const [lineToSend, setLineToSend] = useState('');
+  const connectingRef = useRef(false);
 
-  const supported = useMemo(() => webSerialClient.isSupported(), []);
+  const supported = useMemo(
+    () => isCliSerialAvailable() || webSerialClient.isSupported(),
+    [],
+  );
 
   const addLog = (line) => setLogs((prev) => [...prev.slice(-300), line]);
 
   useEffect(() => {
-    const cleanup = () => { webSerialClient.disconnect().catch(() => {}); };
+    const cleanup = () => {
+      if (isCliSerialAvailable()) {
+        disconnectCliSerial().catch(() => {});
+        return;
+      }
+      webSerialClient.disconnect().catch(() => {});
+    };
     window.addEventListener('beforeunload', cleanup);
     return () => {
       window.removeEventListener('beforeunload', cleanup);
@@ -29,30 +47,61 @@ function SerialMonitor({ port = '', usbFilter = null }) {
     };
   }, []);
 
+  useEffect(() => subscribeCliSerial((event) => {
+    if (event.type === 'data') {
+      setLogs((prev) => [...prev.slice(-300), `[RX] ${event.line}`]);
+    }
+    if (event.type === 'closed') setConnected(false);
+  }), []);
+
   const handleConnect = async () => {
+    if (connectingRef.current) return;
+    connectingRef.current = true;
+    setConnecting(true);
     try {
-      await webSerialClient.connect({
-        baudRate: Number(baudRate),
-        onLine: (line) => addLog(`[RX] ${line}`),
-        usbFilter,
-      });
+      if (isCliSerialAvailable()) {
+        await connectCliSerial({ port, baudRate: Number(baudRate) });
+      } else {
+        await webSerialClient.connect({
+          baudRate: Number(baudRate),
+          onLine: (line) => addLog(`[RX] ${line}`),
+          usbFilter,
+        });
+      }
       setConnected(true);
       addLog(port ? `Connecté au port série (${port})` : 'Connecté au port série');
     } catch (error) {
       addLog(`[ERR] ${error.message}`);
+    } finally {
+      connectingRef.current = false;
+      setConnecting(false);
     }
   };
 
   const handleDisconnect = async () => {
-    await webSerialClient.disconnect();
-    setConnected(false);
-    addLog('Déconnecté');
+    try {
+      if (isCliSerialAvailable()) {
+        await disconnectCliSerial();
+      } else {
+        await webSerialClient.disconnect();
+      }
+      addLog('Déconnecté');
+    } catch (error) {
+      addLog(`[ERR] Déconnexion : ${error.message}`);
+    } finally {
+      setConnected(false);
+    }
   };
 
   const handleSend = async () => {
     if (!lineToSend.trim()) return;
+    const suffix = ALLOWED_EOL[eol] ?? '\n';
     try {
-      await webSerialClient.writeLine(lineToSend, ALLOWED_EOL[eol] ?? '\n');
+      if (isCliSerialAvailable()) {
+        await writeCliSerial(`${lineToSend}${suffix}`);
+      } else {
+        await webSerialClient.writeLine(lineToSend, suffix);
+      }
       addLog(`[TX] ${lineToSend}`);
       setLineToSend('');
     } catch (error) {
@@ -70,7 +119,7 @@ function SerialMonitor({ port = '', usbFilter = null }) {
   if (!supported) {
     return (
       <div className="tool-panel">
-        <p className="tool-panel-empty">Web Serial non supporté. Utilisez Chromium ou l’application Electron.</p>
+        <p className="tool-panel-empty">Port série indisponible. Lancez l’application Electron et choisissez une carte.</p>
       </div>
     );
   }
@@ -83,7 +132,7 @@ function SerialMonitor({ port = '', usbFilter = null }) {
           <span>{connected ? 'Connecté' : 'Déconnecté'}</span>
         </div>
         {!connected ? (
-          <button type="button" className="btn btn-example btn-compact" onClick={handleConnect} disabled={!port}>
+          <button type="button" className="btn btn-example btn-compact" onClick={handleConnect} disabled={!port || connecting}>
             <Plug size={16} aria-hidden />
             Connecter
           </button>

@@ -5,10 +5,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as arduinoCli from '../server/arduinoCli.js';
+import { serialMonitor } from '../server/serialMonitor.js';
 import { validateSketchPayload } from '../server/validation.js';
 import { verifyBinarySha256 } from './lib/integrity.js';
 import { createAssertIpcOrigin, registerIpcHandlers } from './lib/ipcHandlers.js';
 import { createProjectsStore } from './lib/projectsStore.js';
+import {
+  readBundleMode,
+  seedFullBundleIfNeeded,
+  writeArduinoCliConfig,
+} from './lib/arduinoRuntime.js';
 
 app.enableSandbox();
 
@@ -101,6 +107,22 @@ async function configureArduinoCliBinary() {
     }
     console.warn(`Binaire embarque non accessible, fallback sur arduino-cli systeme: ${bundledPath}`);
   }
+}
+
+async function configureArduinoRuntime() {
+  const dirs = await writeArduinoCliConfig(app.getPath('userData'));
+  const resourceRoot = app.isPackaged
+    ? process.resourcesPath
+    : path.join(app.getAppPath(), 'resources');
+  if (readBundleMode(resourceRoot) === 'full') {
+    await seedFullBundleIfNeeded({
+      dataDir: dirs.dataDir,
+      userDir: dirs.userDir,
+      bundledDataDir: path.join(resourceRoot, 'arduino-data'),
+      bundledUserDir: path.join(resourceRoot, 'arduino-user'),
+    });
+  }
+  arduinoCli.setArduinoCliConfigFile(dirs.configFile);
 }
 
 let securityHeadersAttached = false;
@@ -242,6 +264,7 @@ app.on('web-contents-created', (_event, contents) => {
 
 app.whenReady().then(async () => {
   await configureArduinoCliBinary();
+  await configureArduinoRuntime();
 
   if (!getDevUrl()) {
     await registerRendererProtocol(getRendererName());
@@ -259,6 +282,7 @@ app.whenReady().then(async () => {
     arduinoCli,
     validateSketchPayload,
     projectsStore,
+    serialMonitor,
   });
 
   createWindow();
@@ -274,6 +298,7 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => {
+  serialMonitor.stop();
   if (process.platform !== 'darwin') {
     app.quit();
   }

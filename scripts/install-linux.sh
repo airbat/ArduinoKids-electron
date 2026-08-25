@@ -76,6 +76,79 @@ fi
 run mkdir -p "$(dirname "${DEST_BIN}")"
 run ln -sf "${DEST_APP}/${APP_ID}" "${DEST_BIN}"
 
+install_avr_if_netinstall() {
+  local bundle_file="${DEST_APP}/resources/bundle-mode.json"
+  if [[ -f "${bundle_file}" ]] && grep -q '"mode": "full"' "${bundle_file}"; then
+    echo "Bundle full : cœur Arduino déjà inclus, pas de téléchargement."
+    return 0
+  fi
+
+  local cli_bin=""
+  local candidate
+  for candidate in \
+    "${DEST_APP}/resources/arduino-cli/"*/*/arduino-cli \
+    "${DEST_APP}/resources/arduino-cli/"*/arduino-cli
+  do
+    if [[ -f "${candidate}" ]]; then
+      cli_bin="${candidate}"
+      break
+    fi
+  done
+  if [[ -z "${cli_bin}" ]]; then
+    echo "Avertissement : arduino-cli introuvable, compilation au premier lancement." >&2
+    return 0
+  fi
+  chmod +x "${cli_bin}" 2>/dev/null || true
+
+  local config_dir="${HOME}/.config/arduinokids"
+  mkdir -p "${config_dir}/arduino-data" "${config_dir}/arduino-user" "${config_dir}/arduino-downloads"
+  cat >"${config_dir}/arduino-cli.yaml" <<EOF
+directories:
+  data: ${config_dir}/arduino-data
+  user: ${config_dir}/arduino-user
+  downloads: ${config_dir}/arduino-downloads
+EOF
+
+  echo "Téléchargement du cœur Arduino AVR (netinstall, une seule fois)…"
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" core update-index
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" core install arduino:avr
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install "IRremote@2.8.0"
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install "Adafruit Unified Sensor"
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install "DHT sensor library"
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install MFRC522
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install Keypad
+}
+
+install_avr_if_netinstall
+
+ensure_serial_group() {
+  local group=""
+  if getent group uucp >/dev/null 2>&1; then
+    group="uucp"
+  elif getent group dialout >/dev/null 2>&1; then
+    group="dialout"
+  else
+    return 0
+  fi
+  if id -nG "${USER}" 2>/dev/null | grep -qw "${group}"; then
+    echo "Accès port série : groupe ${group} OK."
+    return 0
+  fi
+  echo ""
+  echo "Pour envoyer un programme à l’Arduino, le compte ${USER} doit être dans le groupe ${group}."
+  echo "Sans cela : Permission denied sur /dev/ttyACM0."
+  read -r -p "Ajouter ${USER} au groupe ${group} maintenant (sudo) ? [O/n] : " serial_choice
+  case "${serial_choice}" in
+    n|N|non|Non) echo "Plus tard : sudo usermod -aG ${group} ${USER} puis déconnexion." ;;
+    *)
+      sudo usermod -aG "${group}" "${USER}"
+      echo "Groupe ${group} ajouté. Déconnectez-vous complètement (ou redémarrez) avant d’uploader."
+      ;;
+  esac
+}
+
+ensure_serial_group
+
 DESKTOP_FILE="${DESKTOP_DIR}/${APP_ID}.desktop"
 DESKTOP_TMP="$(mktemp)"
 cat >"${DESKTOP_TMP}" <<EOF

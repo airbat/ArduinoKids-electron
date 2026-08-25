@@ -38,4 +38,19 @@ describe('arduino-cli-packaging', () => {
     expect(getChecksumKey('win32', 'x64')).toBe('win32/x64/arduino-cli.exe');
     expect(getChecksumKey('linux', 'arm64')).toBe('linux/arm64/arduino-cli');
   });
+
+  it('n’embarque pas le runtime AVR en netinstall', async () => {
+    const { copyArduinoRuntimeIfFull } = require('../../scripts/arduino-cli-packaging.cjs');
+    await expect(copyArduinoRuntimeIfFull('/tmp/ak-resources', 'netinstall')).resolves.toEqual({
+      copied: false,
+    });
+  });
+
+  it('refuse le bundle full sans cœur vendored', async () => {
+    const { copyArduinoRuntimeIfFull } = require('../../scripts/arduino-cli-packaging.cjs');
+    await expect(copyArduinoRuntimeIfFull('/tmp/ak-resources', 'full', {
+      data: '/tmp/ak-missing-avr-data',
+      user: '/tmp/ak-missing-avr-user',
+    })).rejects.toThrow(/vendor:avr/);
+  });
 });

@@ -1,4 +1,5 @@
 import { normalizeError } from './ipcHelpers.js';
+import { validateSerialConnect, validateSerialWrite } from '../../server/validation.js';
 
 /**
  * Crée un `assertIpcOrigin` lié à la config Electron en cours.
@@ -35,6 +36,7 @@ export function registerIpcHandlers({
   arduinoCli,
   validateSketchPayload,
   projectsStore,
+  serialMonitor,
 }) {
   ipcMain.handle('health:arduinoCli', async (event) => {
     try {
@@ -103,6 +105,50 @@ export function registerIpcHandlers({
       assertIpcOrigin(event);
       const { id } = args || {};
       return await projectsStore.remove({ id });
+    } catch (error) {
+      return normalizeError(error);
+    }
+  });
+
+  ipcMain.handle('serial:connect', async (event, payload) => {
+    try {
+      assertIpcOrigin(event);
+      if (!serialMonitor) throw new Error('Monitor série indisponible');
+      validateSerialConnect(payload);
+      const sender = event.sender;
+      await serialMonitor.start({
+        port: payload.port,
+        baudRate: payload.baudRate,
+        onData: (line) => {
+          if (sender && !sender.isDestroyed?.()) sender.send('serial:data', line);
+        },
+        onClose: () => {
+          if (sender && !sender.isDestroyed?.()) sender.send('serial:closed');
+        },
+      });
+      return { ok: true };
+    } catch (error) {
+      return normalizeError(error);
+    }
+  });
+
+  ipcMain.handle('serial:write', async (event, payload) => {
+    try {
+      assertIpcOrigin(event);
+      if (!serialMonitor) throw new Error('Monitor série indisponible');
+      validateSerialWrite(payload);
+      serialMonitor.write(payload.text);
+      return { ok: true };
+    } catch (error) {
+      return normalizeError(error);
+    }
+  });
+
+  ipcMain.handle('serial:disconnect', async (event) => {
+    try {
+      assertIpcOrigin(event);
+      serialMonitor?.stop();
+      return { ok: true };
     } catch (error) {
       return normalizeError(error);
     }
