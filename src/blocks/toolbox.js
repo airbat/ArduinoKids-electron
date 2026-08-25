@@ -105,6 +105,8 @@ export function getToolboxConfig(locale = 'fr') {
       colour: '#8E44AD',
       contents: [
         { kind: 'block', type: 'motor_dc_pair' },
+        { kind: 'block', type: 'elegoo_l1_speed_control_setup' },
+        { kind: 'block', type: 'elegoo_l1_speed_control_loop' },
         { kind: 'block', type: 'elegoo_l298n_left_step' },
         { kind: 'block', type: 'elegoo_l298n_right_step' },
         { kind: 'block', type: 'elegoo_bt_lesson2_blink_loop' },
@@ -122,6 +124,8 @@ export function getToolboxConfig(locale = 'fr') {
         { kind: 'block', type: 'elegoo_l5_line_track_loop' },
         { kind: 'block', type: 'elegoo_l6_rocker_setup' },
         { kind: 'block', type: 'elegoo_l6_rocker_loop' },
+        { kind: 'block', type: 'elegoo_l6_smartcar_core_setup' },
+        { kind: 'block', type: 'elegoo_l6_smartcar_core_loop' },
         { kind: 'block', type: 'servo_write' },
         { kind: 'block', type: 'buzzer_tone' },
         { kind: 'block', type: 'rgb_led_set_color' },

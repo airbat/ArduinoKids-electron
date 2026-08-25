@@ -3,19 +3,14 @@
  * « The Most Complete Starter Kit for UNO » (Elegoo, FR2021/2023).
  */
 
-function hintXml(relativePathUnderFrCode) {
-  const p = `Français/code/${relativePathUnderFrCode}`;
+function pairXml(setupType, loopType) {
   return `<xml xmlns="https://developers.google.com/blockly/xml">
   <block type="arduino_setup_loop" x="40" y="40" deletable="false">
     <statement name="SETUP">
-      <block type="raw_code">
-        <field name="CODE">// Colle setup() depuis ${p}</field>
-      </block>
+      <block type="${setupType}"></block>
     </statement>
     <statement name="LOOP">
-      <block type="raw_code">
-        <field name="CODE">// Colle loop() depuis ${p}</field>
-      </block>
+      <block type="${loopType}"></block>
     </statement>
   </block>
 </xml>`;
@@ -449,8 +444,10 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
   <block type="arduino_setup_loop" x="40" y="40" deletable="false">
     <statement name="SETUP"></statement>
     <statement name="LOOP">
-      <block type="raw_code">
-        <field name="CODE">{ String k = readMembraneKey(); if (k.length() > 0) Serial.println(k); }</field>
+      <block type="serial_print">
+        <value name="TEXT">
+          <block type="membrane_keypad_key"></block>
+        </value>
         <next>
           <block type="wait_ms">
             <field name="MS">30</field>
@@ -577,48 +574,22 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         ],
         examples: [
           {
-            id: 'starter-uno-l15-max7219-hint',
-            name: 'Matrice MAX7219 (IDE)',
+            id: 'starter-uno-l15-max7219',
+            name: 'Matrice MAX7219',
             description:
-              'Colle le sketch du zip : Français/code/Lesson 15 MAX7219 LED Dot Matrix Module/MAX7219/MAX7219.ino (bibliothèque LedControl).',
+              'Comme MAX7219.ino : LedControl DIN=12 CS=11 CLK=10, allume les 8 lignes puis efface.',
             imageUrl: U,
             imageCredit: creditCommons,
-            xml: `<xml xmlns="https://developers.google.com/blockly/xml">
-  <block type="arduino_setup_loop" x="40" y="40" deletable="false">
-    <statement name="SETUP">
-      <block type="raw_code">
-        <field name="CODE">// Colle ici setup() de MAX7219.ino du kit + #includes</field>
-      </block>
-    </statement>
-    <statement name="LOOP">
-      <block type="raw_code">
-        <field name="CODE">// Colle ici loop() de MAX7219.ino</field>
-      </block>
-    </statement>
-  </block>
-</xml>`,
+            xml: pairXml('starter_max7219_setup', 'starter_max7219_loop'),
           },
           {
-            id: 'starter-uno-l16-mpu6050-hint',
-            name: 'GY-521 / MPU-6050 (IDE)',
+            id: 'starter-uno-l16-mpu6050',
+            name: 'GY-521 / MPU-6050',
             description:
-              'Dossier Français/code/Lesson 16 GY-521 Module/MPU-6050/ (accéléro + gyro). Le zip 2023 propose aussi QMI-8658 dans un autre dossier.',
+              'Lecture accélération I2C (0x68) sur le moniteur série, comme le module GY-521 du kit.',
             imageUrl: U,
             imageCredit: creditCommons,
-            xml: `<xml xmlns="https://developers.google.com/blockly/xml">
-  <block type="arduino_setup_loop" x="40" y="40" deletable="false">
-    <statement name="SETUP">
-      <block type="raw_code">
-        <field name="CODE">// Colle setup() de MPU-6050.ino + lib Wire / MPU6050</field>
-      </block>
-    </statement>
-    <statement name="LOOP">
-      <block type="raw_code">
-        <field name="CODE">// Colle loop() MPU-6050.ino</field>
-      </block>
-    </statement>
-  </block>
-</xml>`,
+            xml: pairXml('starter_mpu6050_setup', 'starter_mpu6050_loop'),
           },
           {
             id: 'starter-uno-l17-pir',
@@ -677,13 +648,13 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
 </xml>`,
           },
           {
-            id: 'starter-uno-l19-rtc-hint',
-            name: 'Horloge temps réel DS3231 (IDE)',
+            id: 'starter-uno-l19-rtc',
+            name: 'Horloge temps réel DS3231',
             description:
-              'DS3231_Example.ino dans Lesson 19 Real Time Clock Module (bibliothèque RTClib ou équivalent du zip).',
+              'Comme DS3231_Example.ino : bibliothèque RTClib, heure sur le moniteur série.',
             imageUrl: U,
             imageCredit: creditCommons,
-            xml: hintXml('Lesson 19 Real Time Clock Module/DS3231_Example/DS3231_Example.ino'),
+            xml: pairXml('starter_rtc_setup', 'starter_rtc_loop'),
           },
           {
             id: 'starter-uno-l20-sound',
@@ -766,42 +737,58 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         ],
         examples: [
           {
-            id: 'starter-uno-l22-lcd-hint',
-            name: 'Écran LCD (IDE)',
+            id: 'starter-uno-l22-lcd',
+            name: 'Écran LCD',
             description:
-              'HelloWorld.ino dans Lesson 22 LCD Display — bibliothèque LiquidCrystal, brochage selon PDF.',
+              'Comme HelloWorld.ino : LiquidCrystal RS=7 E=8 D4–D7=9–12, « hello, world! » et compteur de secondes.',
             imageUrl: U,
             imageCredit: creditCommons,
-            xml: hintXml('Lesson 22 LCD Display/HelloWorld/HelloWorld.ino'),
+            xml: pairXml('starter_lcd_setup', 'starter_lcd_loop'),
           },
           {
-            id: 'starter-uno-l23-thermometer-hint',
-            name: 'Thermomètre (IDE)',
+            id: 'starter-uno-l23-thermometer',
+            name: 'Thermomètre LCD',
             description:
-              'Thermometer.ino : LCD + capteur de température du kit (voir schéma du PDF).',
+              'Comme Thermometer.ino : LCD 16x2 + TMP36 (ou équivalent) sur A0.',
             imageUrl: U,
             imageCredit: creditCommons,
-            xml: hintXml('Lesson 23 Thermometer/Thermometer/Thermometer.ino'),
+            xml: pairXml('starter_thermometer_setup', 'starter_thermometer_loop'),
           },
           {
-            id: 'starter-uno-l24-595-led-hint',
-            name: '8 LED + 74HC595 (IDE)',
+            id: 'starter-uno-l24-595-led',
+            name: '8 LED + 74HC595',
             description:
-              'Eight_LED_with_74HC595_Flash_LED.ino — registre à décalage.',
+              'Comme Eight_LED_with_74HC595 : data=2, latch=4, clock=5, une LED après l’autre.',
             imageUrl: U,
             imageCredit: creditCommons,
-            xml: hintXml(
-              'Lesson 24 Eight LED with 74HC595/Eight_LED_with_74HC595_Flash_LED/Eight_LED_with_74HC595_Flash_LED.ino',
-            ),
+            xml: pairXml('starter_hc595_led_setup', 'starter_hc595_led_loop'),
           },
           {
-            id: 'starter-uno-l25-serial-hint',
-            name: 'Moniteur série (IDE)',
+            id: 'starter-uno-l25-serial',
+            name: 'Moniteur série',
             description:
-              'The_Serial_Monitor.ino : interactions entrée/sortie série comme dans le PDF.',
+              'Comme The_Serial_Monitor.ino : valeur analogique A0 affichée toutes les 200 ms.',
             imageUrl: U,
             imageCredit: creditCommons,
-            xml: hintXml('Lesson 25 The Serial Monitor/The_Serial_Monitor/The_Serial_Monitor.ino'),
+            xml: `<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="arduino_setup_loop" x="40" y="40" deletable="false">
+    <statement name="SETUP"></statement>
+    <statement name="LOOP">
+      <block type="serial_print">
+        <value name="TEXT">
+          <block type="analog_read">
+            <field name="PIN">0</field>
+          </block>
+        </value>
+        <next>
+          <block type="wait_ms">
+            <field name="MS">200</field>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>`,
           },
           {
             id: 'starter-uno-l26-photocell',
@@ -831,22 +818,22 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
 </xml>`,
           },
           {
-            id: 'starter-uno-l27-segment-hint',
-            name: 'Afficheur 7 seg. + 595 (IDE)',
+            id: 'starter-uno-l27-segment',
+            name: 'Afficheur 7 seg. + 595',
             description:
-              '_75hc.ino dans Lesson 27 74HC595 And Segment Display.',
+              'Comme _75hc.ino : 74HC595 affiche 0 à 9 (data=2, latch=4, clock=5).',
             imageUrl: U,
             imageCredit: creditCommons,
-            xml: hintXml('Lesson 27 74HC595 And Segment Display/_75hc/_75hc.ino'),
+            xml: pairXml('starter_seg595_setup', 'starter_seg595_loop'),
           },
           {
-            id: 'starter-uno-l28-four-digit-hint',
-            name: '4 digits 7 segments (IDE)',
+            id: 'starter-uno-l28-four-digit',
+            name: '4 digits 7 segments',
             description:
-              'Four_Digital.ino — affichage multiplexé selon le PDF.',
+              'Comme Four_Digital.ino : multiplexage 1234 (digits 6–9, 595 sur 2/4/5).',
             imageUrl: U,
             imageCredit: creditCommons,
-            xml: hintXml('Lesson 28 Four Digital Seven Segment Display/Four_Digital/Four_Digital.ino'),
+            xml: pairXml('starter_four_digit_setup', 'starter_four_digit_loop'),
           },
         ],
       },
@@ -860,68 +847,190 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         ],
         examples: [
           {
-            id: 'starter-uno-l29-dc-motor-hint',
-            name: 'Moteurs DC + L293D (IDE)',
+            id: 'starter-uno-l29-dc-motor',
+            name: 'Moteurs DC + L293D',
             description:
-              'DC_Motor.ino : broches ENABLE 5, DIRA 3, DIRB 4 — recopie depuis le zip.',
-            imageUrl: U,
-            imageCredit: creditCommons,
-            xml: hintXml('Lesson 29 DC Motors/DC_Motor/DC_Motor.ino'),
-          },
-          {
-            id: 'starter-uno-l30-relay-hint',
-            name: 'Relais (IDE)',
-            description:
-              'Relay.ino du kit (commande moteur via relais selon le tutoriel).',
-            imageUrl: U,
-            imageCredit: creditCommons,
-            xml: hintXml('Lesson 30 Relay/Relay/Relay.ino'),
-          },
-          {
-            id: 'starter-uno-l31-stepper-hint',
-            name: 'Moteur pas à pas (IDE)',
-            description: 'stepper_Example.ino — pilote ULN2003 du kit.',
-            imageUrl: U,
-            imageCredit: creditCommons,
-            xml: hintXml('Lesson 31 Stepper Motor/stepper_Example/stepper_Example.ino'),
-          },
-          {
-            id: 'starter-uno-l32-stepper-remote-hint',
-            name: 'Pas à pas + télécommande (IDE)',
-            description: 'With_Remote.ino + récepteur IR.',
-            imageUrl: U,
-            imageCredit: creditCommons,
-            xml: hintXml(
-              'Lesson 32 Controlling Stepper Motor With Remote/With_Remote/With_Remote.ino',
-            ),
-          },
-          {
-            id: 'starter-uno-l33-encoder-hint',
-            name: 'Pas à pas + encodeur (IDE)',
-            description: 'With_Encoder.ino dans le dossier du kit (With_Encoder).',
-            imageUrl: U,
-            imageCredit: creditCommons,
-            xml: hintXml(
-              'Lesson 33 Controlling Stepper Motor With Rotary Encoder/With_Encoder/With_Encoder.ino',
-            ),
-          },
-          {
-            id: 'starter-uno-dance-floor-hint',
-            name: 'Exemple — Piste de danse (IDE)',
-            description:
-              'Projet combiné du PDF « Exemple de la piste de dance » : ouvre le .ino correspondant dans le dossier code du zip.',
+              'Comme DC_Motor.ino : ENABLE 5, DIRA 3, DIRB 4 — avant puis arrière.',
             imageUrl: U,
             imageCredit: creditCommons,
             xml: `<xml xmlns="https://developers.google.com/blockly/xml">
   <block type="arduino_setup_loop" x="40" y="40" deletable="false">
     <statement name="SETUP">
-      <block type="raw_code">
-        <field name="CODE">// Cherche le sketch « piste de dance / dance floor » dans Français/code du kit et colle setup()</field>
+      <block type="pin_mode">
+        <field name="PIN">5</field>
+        <field name="MODE">OUTPUT</field>
+        <next>
+          <block type="pin_mode">
+            <field name="PIN">3</field>
+            <field name="MODE">OUTPUT</field>
+            <next>
+              <block type="pin_mode">
+                <field name="PIN">4</field>
+                <field name="MODE">OUTPUT</field>
+              </block>
+            </next>
+          </block>
+        </next>
       </block>
     </statement>
     <statement name="LOOP">
-      <block type="raw_code">
-        <field name="CODE">// Colle loop() du même projet</field>
+      <block type="analog_write">
+        <field name="PIN">5</field>
+        <field name="VALUE">180</field>
+        <next>
+          <block type="digital_write">
+            <field name="PIN">3</field>
+            <field name="STATE">HIGH</field>
+            <next>
+              <block type="digital_write">
+                <field name="PIN">4</field>
+                <field name="STATE">LOW</field>
+                <next>
+                  <block type="wait_ms">
+                    <field name="MS">1000</field>
+                    <next>
+                      <block type="digital_write">
+                        <field name="PIN">3</field>
+                        <field name="STATE">LOW</field>
+                        <next>
+                          <block type="digital_write">
+                            <field name="PIN">4</field>
+                            <field name="STATE">HIGH</field>
+                            <next>
+                              <block type="wait_ms">
+                                <field name="MS">1000</field>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>`,
+          },
+          {
+            id: 'starter-uno-l30-relay',
+            name: 'Relais',
+            description:
+              'Comme Relay.ino : relais sur la broche 3, allumé 1 s puis éteint 1 s.',
+            imageUrl: U,
+            imageCredit: creditCommons,
+            xml: `<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="arduino_setup_loop" x="40" y="40" deletable="false">
+    <statement name="SETUP"></statement>
+    <statement name="LOOP">
+      <block type="relay_set">
+        <field name="PIN">3</field>
+        <field name="STATE">ON</field>
+        <next>
+          <block type="wait_ms">
+            <field name="MS">1000</field>
+            <next>
+              <block type="relay_set">
+                <field name="PIN">3</field>
+                <field name="STATE">OFF</field>
+                <next>
+                  <block type="wait_ms">
+                    <field name="MS">1000</field>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>`,
+          },
+          {
+            id: 'starter-uno-l31-stepper',
+            name: 'Moteur pas à pas',
+            description:
+              'Comme stepper_Example.ino : ULN2003 broches 8/10/9/11, un tour dans chaque sens.',
+            imageUrl: U,
+            imageCredit: creditCommons,
+            xml: pairXml('starter_stepper_setup', 'starter_stepper_loop'),
+          },
+          {
+            id: 'starter-uno-l32-stepper-remote',
+            name: 'Pas à pas + télécommande',
+            description:
+              'Comme With_Remote.ino : IR sur 12, un pas de 256 à chaque code reçu.',
+            imageUrl: U,
+            imageCredit: creditCommons,
+            xml: pairXml('starter_stepper_ir_setup', 'starter_stepper_ir_loop'),
+          },
+          {
+            id: 'starter-uno-l33-encoder',
+            name: 'Pas à pas + encodeur',
+            description:
+              'Comme With_Encoder.ino : CLK=2 DT=3, le moteur suit la rotation.',
+            imageUrl: U,
+            imageCredit: creditCommons,
+            xml: pairXml('starter_encoder_setup', 'starter_encoder_loop'),
+          },
+          {
+            id: 'starter-uno-dance-floor',
+            name: 'Piste de danse (RGB)',
+            description:
+              'Version Blockly du projet combiné : LED RGB R=9 G=10 B=11, couleurs qui changent.',
+            imageUrl: U,
+            imageCredit: creditCommons,
+            xml: `<xml xmlns="https://developers.google.com/blockly/xml">
+  <block type="arduino_setup_loop" x="40" y="40" deletable="false">
+    <statement name="SETUP"></statement>
+    <statement name="LOOP">
+      <block type="rgb_led_set_color">
+        <field name="PIN_R">9</field>
+        <field name="PIN_G">10</field>
+        <field name="PIN_B">11</field>
+        <field name="R">255</field>
+        <field name="G">0</field>
+        <field name="B">0</field>
+        <next>
+          <block type="wait_ms">
+            <field name="MS">400</field>
+            <next>
+              <block type="rgb_led_set_color">
+                <field name="PIN_R">9</field>
+                <field name="PIN_G">10</field>
+                <field name="PIN_B">11</field>
+                <field name="R">0</field>
+                <field name="G">255</field>
+                <field name="B">0</field>
+                <next>
+                  <block type="wait_ms">
+                    <field name="MS">400</field>
+                    <next>
+                      <block type="rgb_led_set_color">
+                        <field name="PIN_R">9</field>
+                        <field name="PIN_G">10</field>
+                        <field name="PIN_B">11</field>
+                        <field name="R">0</field>
+                        <field name="G">0</field>
+                        <field name="B">255</field>
+                        <next>
+                          <block type="wait_ms">
+                            <field name="MS">400</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
       </block>
     </statement>
   </block>

@@ -8,14 +8,24 @@
  * `ArduinoGenerator.finish()` injecte le préfixe dès qu’un marqueur OU un type
  * de bloc listé est utilisé — y compris si seul le bloc setup est posé.
  */
+import { ELEGOO_L1_SPEED_PREFIX } from './lesson1SpeedControl.js';
 import { ELEGOO_L3_IR_CAR_PREFIX } from './lesson3IrCar.js';
 import { ELEGOO_L3_IR_BLINK_PREFIX } from './lesson3IrBlink.js';
 import { ELEGOO_L4_SERVO_DEBUG_PREFIX } from './lesson4ServoDebug.js';
 import { ELEGOO_L4_OBSTACLE_CAR_PREFIX } from './lesson4ObstacleCar.js';
 import { ELEGOO_L5_LINE_TRACK_PREFIX } from './lesson5LineTrack.js';
 import { ELEGOO_L6_ROCKER_PREFIX } from '../elegooLesson6RockerPrefix.js';
+import { ELEGOO_L6_SMARTCAR_CORE_PREFIX } from './lesson6SmartCarCore.js';
 
 export const ELEGOO_PREFIXES = Object.freeze([
+  {
+    marker: '// elegoo_lesson1_speed',
+    prefix: ELEGOO_L1_SPEED_PREFIX,
+    blockTypes: Object.freeze([
+      'elegoo_l1_speed_control_setup',
+      'elegoo_l1_speed_control_loop',
+    ]),
+  },
   {
     marker: '// elegoo_ir_lesson3_car',
     prefix: ELEGOO_L3_IR_CAR_PREFIX,
@@ -64,13 +74,23 @@ export const ELEGOO_PREFIXES = Object.freeze([
       'elegoo_l6_rocker_loop',
     ]),
   },
+  {
+    marker: '// elegoo_lesson6_smartcar_core',
+    prefix: ELEGOO_L6_SMARTCAR_CORE_PREFIX,
+    blockTypes: Object.freeze([
+      'elegoo_l6_smartcar_core_setup',
+      'elegoo_l6_smartcar_core_loop',
+    ]),
+  },
 ]);
 
 export {
+  ELEGOO_L1_SPEED_PREFIX,
   ELEGOO_L3_IR_CAR_PREFIX,
   ELEGOO_L3_IR_BLINK_PREFIX,
   ELEGOO_L4_SERVO_DEBUG_PREFIX,
   ELEGOO_L4_OBSTACLE_CAR_PREFIX,
   ELEGOO_L5_LINE_TRACK_PREFIX,
   ELEGOO_L6_ROCKER_PREFIX,
+  ELEGOO_L6_SMARTCAR_CORE_PREFIX,
 };

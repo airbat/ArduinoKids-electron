@@ -471,19 +471,19 @@ export const exampleCategories = [
 </xml>`,
       },
       {
-        id: 'elegoo-l1-speed-control-hint',
-        name: 'speed_control.ino (rappel)',
+        id: 'elegoo-l1-speed-control',
+        name: 'speed_control.ino',
         description:
-          'Le sketch Elegoo utilise une boucle for pour accélérer / ralentir les PWM sur ENA et ENB. Recrée-le dans l’IDE à partir du fichier du zip, ou avec le bloc « For » personnalisé et analogWrite.',
-        imageUrl: IMG.arduinoUno,
-        imageCredit: CREDIT_COMMONS,
+          'Comme le zip Elegoo : accélère en avant (PWM 0→255 sur ENA/ENB) puis recule en ralentissant. Broches L298N : ENA 5, ENB 6, IN1–IN4 7/8/9/11.',
+        imageUrl: IMG.elegooSmartCarKit,
+        imageCredit: CREDIT_ELEGOO,
         xml: `<xml xmlns="https://developers.google.com/blockly/xml">
   <block type="arduino_setup_loop" x="40" y="40" deletable="false">
-    <statement name="SETUP"></statement>
+    <statement name="SETUP">
+      <block type="elegoo_l1_speed_control_setup"></block>
+    </statement>
     <statement name="LOOP">
-      <block type="raw_code">
-        <field name="CODE">// Copie ici le contenu de loop() de speed_control.ino du kit (boucles for + analogWrite)</field>
-      </block>
+      <block type="elegoo_l1_speed_control_loop"></block>
     </statement>
   </block>
 </xml>`,
@@ -674,23 +674,19 @@ export const exampleCategories = [
 </xml>`,
       },
       {
-        id: 'elegoo-l6-smartcar-core-hint',
-        name: 'SmartCar_Core (rappel)',
+        id: 'elegoo-l6-smartcar-core',
+        name: 'SmartCar_Core',
         description:
-          'Le dossier SmartCar_Core_20210127 du zip est le firmware JSON pour l’appli : ArduinoJson, MsTimer2.cpp/h. Ouvre ce .ino dans l’IDE Arduino et ajoute les fichiers du même dossier comme dans le PDF Elegoo.',
+          'Firmware JSON du zip (SmartCar_Core) pour l’appli Elegoo BLE TOOL : commandes {N,D1,…}, modes ligne / évitement, IR et Bluetooth. ArduinoJson 6.x est embarquée avec les autres libs du kit.',
         imageUrl: IMG.elegooSmartCarKit,
         imageCredit: CREDIT_ELEGOO,
         xml: `<xml xmlns="https://developers.google.com/blockly/xml">
   <block type="arduino_setup_loop" x="40" y="40" deletable="false">
     <statement name="SETUP">
-      <block type="raw_code">
-        <field name="CODE">// Colle ici setup() depuis SmartCar_Core_20210127.ino + includes / fichiers ArduinoJson et MsTimer2 du zip</field>
-      </block>
+      <block type="elegoo_l6_smartcar_core_setup"></block>
     </statement>
     <statement name="LOOP">
-      <block type="raw_code">
-        <field name="CODE">// Colle ici loop() depuis SmartCar_Core_20210127.ino du zip du kit Smart Car</field>
-      </block>
+      <block type="elegoo_l6_smartcar_core_loop"></block>
     </statement>
   </block>
 </xml>`,

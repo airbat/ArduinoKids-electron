@@ -117,6 +117,12 @@ EOF
   "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install "DHT sensor library"
   "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install MFRC522
   "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install Keypad
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install Servo
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install "ArduinoJson@6.21.5"
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install LiquidCrystal
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install Stepper
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install LedControl
+  "${cli_bin}" --config-file "${config_dir}/arduino-cli.yaml" lib install RTClib
 }
 
 install_avr_if_netinstall

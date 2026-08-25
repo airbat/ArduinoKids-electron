@@ -222,6 +222,41 @@ export function registerGenerators() {
     return `  // L298N — Elegoo Smart Robot Car V3 (Leçon 1)\n  const int ENA = 5, ENB = 6, IN1 = 7, IN2 = 8, IN3 = 9, IN4 = 11;\n  pinMode(ENA, OUTPUT); pinMode(ENB, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT); pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);\n  analogWrite(ENA, ${speed});\n  analogWrite(ENB, ${speed});\n  ${mapDir(leftDir, 'IN1', 'IN2')}  ${mapDir(rightDir, 'IN3', 'IN4')}`;
   };
 
+  arduinoGenerator.forBlock['elegoo_l1_speed_control_setup'] = function() {
+    return `  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+`;
+  };
+
+  arduinoGenerator.forBlock['elegoo_l1_speed_control_loop'] = function() {
+    return `  // elegoo_lesson1_speed
+  for (carspeed = 0; carspeed <= 255; carspeed += 5) {
+    analogWrite(ENA, carspeed);
+    analogWrite(ENB, carspeed);
+    digitalWrite(IN1, HIGH);
+    digitalWrite(IN2, LOW);
+    digitalWrite(IN3, LOW);
+    digitalWrite(IN4, HIGH);
+    delay(20);
+  }
+  delay(1000);
+  for (carspeed = 255; carspeed > 0; carspeed -= 5) {
+    analogWrite(ENA, carspeed);
+    analogWrite(ENB, carspeed);
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, HIGH);
+    digitalWrite(IN3, HIGH);
+    digitalWrite(IN4, LOW);
+    delay(20);
+  }
+  delay(1000);
+`;
+  };
+
   arduinoGenerator.forBlock['elegoo_l298n_left_step'] = function(block) {
     const state = block.getFieldValue('STATE');
     let move = '';
@@ -537,6 +572,242 @@ export function registerGenerators() {
   irremote_mode();
   line_teacking_mode();
   obstacles_avoidance_mode();
+`;
+  };
+
+  arduinoGenerator.forBlock['elegoo_l6_smartcar_core_setup'] = function() {
+    return `  Serial.begin(9600);
+  servo.attach(3, 500, 2400);
+  servo.write(90);
+  irrecv.enableIRIn();
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  pinMode(LineTeacking_Pin_Right, INPUT);
+  pinMode(LineTeacking_Pin_Middle, INPUT);
+  pinMode(LineTeacking_Pin_Left, INPUT);
+`;
+  };
+
+  arduinoGenerator.forBlock['elegoo_l6_smartcar_core_loop'] = function() {
+    return `  // elegoo_lesson6_smartcar_core
+  getBTData_Plus();
+  getIRData();
+  getDistance_xx();
+  bluetooth_mode();
+  irremote_mode();
+  line_teacking_mode();
+  obstacles_avoidance_mode();
+  DIY_MotorControl_Plus(DIY_MotorSelection, DIY_MotorDirection, DIY_MotorSpeed);
+  DIY_CarControl_Plus(DIY_CarDirection, DIY_CarSpeed, DIY_CarTimer);
+  DIY_CarControl_Plusxxx(DIY_CarDirectionxxx, DIY_CarSpeedxxx);
+  DIY_ClearAllFunctionsXXX();
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_max7219_setup'] = function() {
+    return `  lc.shutdown(0, false);
+  lc.setIntensity(0, 8);
+  lc.clearDisplay(0);
+`;
+  };
+  arduinoGenerator.forBlock['starter_max7219_loop'] = function() {
+    return `  // starter_max7219
+  for (int row = 0; row < 8; row++) {
+    lc.setRow(0, row, B11111111);
+    delay(80);
+  }
+  delay(200);
+  lc.clearDisplay(0);
+  delay(200);
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_mpu6050_setup'] = function() {
+    return `  Serial.begin(9600);
+  Wire.begin();
+  Wire.beginTransmission(MPU);
+  Wire.write(0x6B);
+  Wire.write(0);
+  Wire.endTransmission(true);
+`;
+  };
+  arduinoGenerator.forBlock['starter_mpu6050_loop'] = function() {
+    return `  // starter_mpu6050
+  Wire.beginTransmission(MPU);
+  Wire.write(0x3B);
+  Wire.endTransmission(false);
+  Wire.requestFrom(MPU, 6, true);
+  int16_t acX = Wire.read() << 8 | Wire.read();
+  int16_t acY = Wire.read() << 8 | Wire.read();
+  int16_t acZ = Wire.read() << 8 | Wire.read();
+  Serial.print(acX);
+  Serial.print(" ");
+  Serial.print(acY);
+  Serial.print(" ");
+  Serial.println(acZ);
+  delay(500);
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_rtc_setup'] = function() {
+    return `  Serial.begin(9600);
+  if (!rtc.begin()) {
+    Serial.println("RTC introuvable");
+    while (1) delay(10);
+  }
+`;
+  };
+  arduinoGenerator.forBlock['starter_rtc_loop'] = function() {
+    return `  // starter_rtc
+  DateTime now = rtc.now();
+  Serial.print(now.hour());
+  Serial.print(":");
+  Serial.print(now.minute());
+  Serial.print(":");
+  Serial.println(now.second());
+  delay(1000);
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_lcd_setup'] = function() {
+    return `  lcd.begin(16, 2);
+  lcd.print("hello, world!");
+`;
+  };
+  arduinoGenerator.forBlock['starter_lcd_loop'] = function() {
+    return `  // starter_lcd
+  lcd.setCursor(0, 1);
+  lcd.print(millis() / 1000);
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_thermometer_setup'] = function() {
+    return `  lcd.begin(16, 2);
+`;
+  };
+  arduinoGenerator.forBlock['starter_thermometer_loop'] = function() {
+    return `  // starter_thermometer
+  int reading = analogRead(A0);
+  float volts = reading * 5.0 / 1024.0;
+  float tempC = (volts - 0.5) * 100.0;
+  lcd.setCursor(0, 0);
+  lcd.print("Temp: ");
+  lcd.print(tempC);
+  lcd.print(" C   ");
+  delay(500);
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_hc595_led_setup'] = function() {
+    return `  pinMode(latchPin, OUTPUT);
+  pinMode(clockPin, OUTPUT);
+  pinMode(dataPin, OUTPUT);
+`;
+  };
+  arduinoGenerator.forBlock['starter_hc595_led_loop'] = function() {
+    return `  // starter_hc595_led
+  for (int i = 0; i < 8; i++) {
+    digitalWrite(latchPin, LOW);
+    shiftOut(dataPin, clockPin, MSBFIRST, 1 << i);
+    digitalWrite(latchPin, HIGH);
+    delay(150);
+  }
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_seg595_setup'] = function() {
+    return `  pinMode(latchPin, OUTPUT);
+  pinMode(clockPin, OUTPUT);
+  pinMode(dataPin, OUTPUT);
+`;
+  };
+  arduinoGenerator.forBlock['starter_seg595_loop'] = function() {
+    return `  // starter_seg595
+  for (int i = 0; i < 10; i++) {
+    digitalWrite(latchPin, LOW);
+    shiftOut(dataPin, clockPin, MSBFIRST, digits[i]);
+    digitalWrite(latchPin, HIGH);
+    delay(400);
+  }
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_four_digit_setup'] = function() {
+    return `  pinMode(latchPin, OUTPUT);
+  pinMode(clockPin, OUTPUT);
+  pinMode(dataPin, OUTPUT);
+  pinMode(d1, OUTPUT);
+  pinMode(d2, OUTPUT);
+  pinMode(d3, OUTPUT);
+  pinMode(d4, OUTPUT);
+`;
+  };
+  arduinoGenerator.forBlock['starter_four_digit_loop'] = function() {
+    return `  // starter_four_digit
+  int vals[4] = {1, 2, 3, 4};
+  int pins[4] = {d1, d2, d3, d4};
+  for (int i = 0; i < 4; i++) {
+    digitalWrite(d1, HIGH);
+    digitalWrite(d2, HIGH);
+    digitalWrite(d3, HIGH);
+    digitalWrite(d4, HIGH);
+    digitalWrite(latchPin, LOW);
+    shiftOut(dataPin, clockPin, MSBFIRST, digits[vals[i]]);
+    digitalWrite(latchPin, HIGH);
+    digitalWrite(pins[i], LOW);
+    delay(2);
+  }
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_stepper_setup'] = function() {
+    return `  myStepper.setSpeed(10);
+`;
+  };
+  arduinoGenerator.forBlock['starter_stepper_loop'] = function() {
+    return `  // starter_stepper
+  myStepper.step(stepsPerRevolution);
+  delay(500);
+  myStepper.step(-stepsPerRevolution);
+  delay(500);
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_stepper_ir_setup'] = function() {
+    return `  myStepper.setSpeed(10);
+  irrecv.enableIRIn();
+`;
+  };
+  arduinoGenerator.forBlock['starter_stepper_ir_loop'] = function() {
+    return `  // starter_stepper_ir
+  if (irrecv.decode(&results)) {
+    if (results.value != 0xFFFFFFFF) myStepper.step(256);
+    irrecv.resume();
+  }
+`;
+  };
+
+  arduinoGenerator.forBlock['starter_encoder_setup'] = function() {
+    return `  pinMode(clkPin, INPUT);
+  pinMode(dtPin, INPUT);
+  lastClk = digitalRead(clkPin);
+  myStepper.setSpeed(10);
+`;
+  };
+  arduinoGenerator.forBlock['starter_encoder_loop'] = function() {
+    return `  // starter_encoder
+  int clk = digitalRead(clkPin);
+  if (clk != lastClk) {
+    if (digitalRead(dtPin) != clk) myStepper.step(32);
+    else myStepper.step(-32);
+    lastClk = clk;
+  }
 `;
   };
 

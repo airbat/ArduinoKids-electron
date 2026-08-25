@@ -18,6 +18,7 @@
     "make:netinstall": "node scripts/run-forge-bundle.mjs netinstall make",
     "make:full": "node scripts/run-forge-bundle.mjs full make",
     "vendor:avr": "node scripts/vendor-arduino-core.mjs",
+    "vendor:libs": "node scripts/vendor-arduino-core.mjs --libs-only",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",

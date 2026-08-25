@@ -11,7 +11,6 @@ import { verifyBinarySha256 } from './lib/integrity.js';
 import { createAssertIpcOrigin, registerIpcHandlers } from './lib/ipcHandlers.js';
 import { createProjectsStore } from './lib/projectsStore.js';
 import {
-  readBundleMode,
   seedFullBundleIfNeeded,
   writeArduinoCliConfig,
 } from './lib/arduinoRuntime.js';
@@ -114,14 +113,12 @@ async function configureArduinoRuntime() {
   const resourceRoot = app.isPackaged
     ? process.resourcesPath
     : path.join(app.getAppPath(), 'resources');
-  if (readBundleMode(resourceRoot) === 'full') {
-    await seedFullBundleIfNeeded({
-      dataDir: dirs.dataDir,
-      userDir: dirs.userDir,
-      bundledDataDir: path.join(resourceRoot, 'arduino-data'),
-      bundledUserDir: path.join(resourceRoot, 'arduino-user'),
-    });
-  }
+  await seedFullBundleIfNeeded({
+    dataDir: dirs.dataDir,
+    userDir: dirs.userDir,
+    bundledDataDir: path.join(resourceRoot, 'arduino-data'),
+    bundledUserDir: path.join(resourceRoot, 'arduino-user'),
+  });
   arduinoCli.setArduinoCliConfigFile(dirs.configFile);
 }
 

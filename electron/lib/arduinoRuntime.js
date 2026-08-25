@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { arduinoCliYaml } from '../../server/arduinoCliConfig.js';
@@ -34,12 +34,17 @@ export async function seedFullBundleIfNeeded({ dataDir, userDir, bundledDataDir,
     await cp(bundledDataDir, dataDir, { recursive: true });
     copied.data = true;
   }
-  const bundledLibs = bundledUserDir && existsSync(join(bundledUserDir, 'libraries'));
-  const userLibs = existsSync(join(userDir, 'libraries'));
-  if (bundledLibs && !userLibs) {
-    await mkdir(userDir, { recursive: true });
-    await cp(bundledUserDir, userDir, { recursive: true });
-    copied.user = true;
+  const bundledLibRoot = bundledUserDir && join(bundledUserDir, 'libraries');
+  if (bundledLibRoot && existsSync(bundledLibRoot)) {
+    const destLibRoot = join(userDir, 'libraries');
+    await mkdir(destLibRoot, { recursive: true });
+    for (const name of readdirSync(bundledLibRoot)) {
+      const dest = join(destLibRoot, name);
+      if (!existsSync(dest)) {
+        await cp(join(bundledLibRoot, name), dest, { recursive: true });
+        copied.user = true;
+      }
+    }
   }
   return copied;
 }

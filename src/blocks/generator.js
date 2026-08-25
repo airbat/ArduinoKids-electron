@@ -1,5 +1,6 @@
 import * as Blockly from 'blockly/core';
 import { ELEGOO_PREFIXES } from './elegooPrefixes/index.js';
+import { STARTER_PREFIXES } from './starterPrefixes/index.js';
 
 class ArduinoGenerator extends Blockly.CodeGenerator {
   constructor() {
@@ -196,7 +197,7 @@ String readMembraneKey() {
 
 
     const usedTypes = this._usedBlockTypes ?? new Set();
-    for (const { marker, prefix, blockTypes = [] } of ELEGOO_PREFIXES) {
+    for (const { marker, prefix, blockTypes = [] } of [...ELEGOO_PREFIXES, ...STARTER_PREFIXES]) {
       const neededByMarker = code.includes(marker);
       const neededByBlock = blockTypes.some((type) => usedTypes.has(type));
       if (neededByMarker || neededByBlock) code = `${prefix}${code}`;

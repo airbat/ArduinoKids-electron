@@ -1,13 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REQUIRED_LIBS } from '../../server/avrCore.js';
 
 const require = createRequire(import.meta.url);
 const {
   getCandidatePaths,
   getChecksumKey,
   filterChecksumsForPlatform,
+  EXAMPLE_LIB_DIRS,
+  copyArduinoExampleLibraries,
 } = require('../../scripts/arduino-cli-packaging.cjs');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -52,5 +58,49 @@ describe('arduino-cli-packaging', () => {
       data: '/tmp/ak-missing-avr-data',
       user: '/tmp/ak-missing-avr-user',
     })).rejects.toThrow(/vendor:avr/);
+  });
+});
+
+describe('copyArduinoExampleLibraries', () => {
+  let tmp;
+
+  afterEach(() => {
+    if (tmp) rmSync(tmp, { recursive: true, force: true });
+    tmp = null;
+  });
+
+  it('les dossiers embarqués correspondent à REQUIRED_LIBS', () => {
+    const expected = REQUIRED_LIBS.map((spec) => {
+      const at = spec.lastIndexOf('@');
+      const name = at > 0 ? spec.slice(0, at) : spec;
+      return name.replaceAll(' ', '_');
+    });
+    expect(EXAMPLE_LIB_DIRS).toEqual(expected);
+  });
+
+  it('refuse le package si une bibliothèque d’exemple manque', async () => {
+    tmp = await mkdtemp(path.join(tmpdir(), 'ak-pkg-libs-'));
+    const user = path.join(tmp, 'user');
+    await mkdir(path.join(user, 'libraries', 'IRremote'), { recursive: true });
+    await expect(copyArduinoExampleLibraries(path.join(tmp, 'resources'), {
+      data: path.join(tmp, 'data'),
+      user,
+    })).rejects.toThrow(/Bibliothèques d’exemples manquantes/);
+  });
+
+  it('copie les bibliothèques d’exemples même en netinstall', async () => {
+    tmp = await mkdtemp(path.join(tmpdir(), 'ak-pkg-libs-ok-'));
+    const user = path.join(tmp, 'user');
+    for (const dir of EXAMPLE_LIB_DIRS) {
+      await mkdir(path.join(user, 'libraries', dir), { recursive: true });
+      await writeFile(path.join(user, 'libraries', dir, 'library.properties'), 'name=test\n');
+    }
+    const resourcesDir = path.join(tmp, 'resources');
+    await expect(copyArduinoExampleLibraries(resourcesDir, {
+      data: path.join(tmp, 'data'),
+      user,
+    })).resolves.toEqual({ copied: true });
+    expect(existsSync(path.join(resourcesDir, 'arduino-user', 'libraries', 'IRremote'))).toBe(true);
+    expect(existsSync(path.join(resourcesDir, 'arduino-user', 'libraries', 'Keypad'))).toBe(true);
   });
 });

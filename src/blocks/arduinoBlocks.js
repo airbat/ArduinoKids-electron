@@ -654,6 +654,28 @@ Blockly.Blocks['motor_dc_pair'] = {
   },
 };
 
+Blockly.Blocks['elegoo_l1_speed_control_setup'] = {
+  init() {
+    this.setColour(COLORS.robot);
+    this.appendDummyInput()
+      .appendField('🚗 Init speed_control (L298N)');
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setTooltip('Comme setup() de speed_control.ino : ENA 5, ENB 6, IN1–IN4 7/8/9/11');
+  },
+};
+
+Blockly.Blocks['elegoo_l1_speed_control_loop'] = {
+  init() {
+    this.setColour(COLORS.robot);
+    this.appendDummyInput()
+      .appendField('🚗 Boucle speed_control (PWM 0→255→0)');
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setTooltip('Comme loop() de speed_control.ino : accélère en avant puis recule en ralentissant');
+  },
+};
+
 Blockly.Blocks['elegoo_l298n_left_step'] = {
   init() {
     this.setColour(COLORS.robot);
@@ -864,6 +886,59 @@ Blockly.Blocks['elegoo_l6_rocker_loop'] = {
     this.setTooltip('Comme loop() de Rocker_Control.ino : modes ligne (1), évitement (2), flèches BT/IR, f b l r s');
   },
 };
+
+Blockly.Blocks['elegoo_l6_smartcar_core_setup'] = {
+  init() {
+    this.setColour(COLORS.robot);
+    this.appendDummyInput()
+      .appendField('📱 Init SmartCar_Core (appli JSON)');
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setTooltip('Comme setup() de SmartCar_Core : servo 3, IR 12, SR04 A4/A5, L298N, capteurs ligne');
+  },
+};
+
+Blockly.Blocks['elegoo_l6_smartcar_core_loop'] = {
+  init() {
+    this.setColour(COLORS.robot);
+    this.appendDummyInput()
+      .appendField('📱 Boucle SmartCar_Core (JSON + IR + modes)');
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setTooltip('Firmware appli Elegoo BLE TOOL : commandes JSON {N,D1,…} et modes ligne / évitement');
+  },
+};
+
+function starterPair(typeSetup, typeLoop, labelSetup, labelLoop) {
+  Blockly.Blocks[typeSetup] = {
+    init() {
+      this.setColour(COLORS.robot);
+      this.appendDummyInput().appendField(labelSetup);
+      this.setPreviousStatement(true, null);
+      this.setNextStatement(true, null);
+    },
+  };
+  Blockly.Blocks[typeLoop] = {
+    init() {
+      this.setColour(COLORS.robot);
+      this.appendDummyInput().appendField(labelLoop);
+      this.setPreviousStatement(true, null);
+      this.setNextStatement(true, null);
+    },
+  };
+}
+
+starterPair('starter_max7219_setup', 'starter_max7219_loop', '🔲 Init MAX7219', '🔲 Boucle MAX7219');
+starterPair('starter_mpu6050_setup', 'starter_mpu6050_loop', '📐 Init MPU-6050', '📐 Lecture MPU-6050');
+starterPair('starter_rtc_setup', 'starter_rtc_loop', '🕒 Init DS3231', '🕒 Heure DS3231');
+starterPair('starter_lcd_setup', 'starter_lcd_loop', '🖥️ Init LCD 16x2', '🖥️ Hello LCD');
+starterPair('starter_thermometer_setup', 'starter_thermometer_loop', '🌡️ Init thermo LCD', '🌡️ Température LCD');
+starterPair('starter_hc595_led_setup', 'starter_hc595_led_loop', '💡 Init 74HC595', '💡 Défilement LED 595');
+starterPair('starter_seg595_setup', 'starter_seg595_loop', '🔢 Init 7-seg 595', '🔢 Compte 0–9');
+starterPair('starter_four_digit_setup', 'starter_four_digit_loop', '🔢 Init 4 digits', '🔢 Affiche 1234');
+starterPair('starter_stepper_setup', 'starter_stepper_loop', '⚙️ Init pas à pas', '⚙️ Un tour pas à pas');
+starterPair('starter_stepper_ir_setup', 'starter_stepper_ir_loop', '⚙️ Init pas à pas + IR', '⚙️ Pas à pas télécommande');
+starterPair('starter_encoder_setup', 'starter_encoder_loop', '⚙️ Init encodeur', '⚙️ Pas à pas encodeur');
 
 Blockly.Blocks['servo_write'] = {
   init() {

@@ -24,8 +24,8 @@ module.exports = {
       (buildPath, _electronVersion, platform, arch, done) => {
         const resourcesDir = path.join(buildPath, '..');
         copyArduinoResourcesForPlatform(resourcesDir, platform, arch, parseBundleMode())
-          .then(({ key, mode, runtimeCopied }) => {
-            console.log(`[forge] arduino-cli embarqué pour ${key} (bundle=${mode}, runtime=${runtimeCopied})`);
+          .then(({ key, mode, runtimeCopied, libsCopied }) => {
+            console.log(`[forge] arduino-cli embarqué pour ${key} (bundle=${mode}, runtime=${runtimeCopied}, libs=${libsCopied})`);
             done();
           })
           .catch(done);

@@ -123,6 +123,20 @@ function avrCorePresentIn(dataDir) {
   return path.join(dataDir, 'packages', 'arduino', 'hardware', 'avr');
 }
 
+const EXAMPLE_LIB_DIRS = Object.freeze([
+  'IRremote',
+  'Adafruit_Unified_Sensor',
+  'DHT_sensor_library',
+  'MFRC522',
+  'Keypad',
+  'Servo',
+  'ArduinoJson',
+  'LiquidCrystal',
+  'Stepper',
+  'LedControl',
+  'RTClib',
+]);
+
 async function pathExists(filePath) {
   try {
     await fs.access(filePath);
@@ -142,7 +156,7 @@ async function writeBundleModeFile(resourcesDir, mode) {
 
 async function copyArduinoRuntimeIfFull(resourcesDir, mode, roots = getArduinoRuntimeRoots()) {
   if (mode !== 'full') return { copied: false };
-  const { data, user } = roots;
+  const { data } = roots;
   const avrMarker = avrCorePresentIn(data);
   if (!(await pathExists(avrMarker))) {
     throw new Error(
@@ -150,20 +164,34 @@ async function copyArduinoRuntimeIfFull(resourcesDir, mode, roots = getArduinoRu
     );
   }
   await fs.cp(data, path.join(resourcesDir, 'arduino-data'), { recursive: true });
-  if (await pathExists(path.join(user, 'libraries'))) {
-    await fs.cp(user, path.join(resourcesDir, 'arduino-user'), { recursive: true });
+  return { copied: true };
+}
+
+async function copyArduinoExampleLibraries(resourcesDir, roots = getArduinoRuntimeRoots()) {
+  const libRoot = path.join(roots.user, 'libraries');
+  const missing = [];
+  for (const dir of EXAMPLE_LIB_DIRS) {
+    if (!(await pathExists(path.join(libRoot, dir)))) missing.push(dir);
   }
+  if (missing.length) {
+    throw new Error(
+      `Bibliothèques d’exemples manquantes (${missing.join(', ')}). `
+      + 'Lancez `npm run vendor:libs` (ou `npm run vendor:avr`) avant le package.',
+    );
+  }
+  await fs.cp(roots.user, path.join(resourcesDir, 'arduino-user'), { recursive: true });
   return { copied: true };
 }
 
 /**
- * Binaire CLI + marqueur netinstall/full + runtime AVR si full.
+ * Binaire CLI + marqueur netinstall/full + libs d’exemples + runtime AVR si full.
  */
 async function copyArduinoResourcesForPlatform(resourcesDir, platform, arch, mode = parseBundleMode()) {
   const cli = await copyArduinoCliForPlatform(resourcesDir, platform, arch);
   await writeBundleModeFile(resourcesDir, mode);
   const runtime = await copyArduinoRuntimeIfFull(resourcesDir, mode);
-  return { ...cli, mode, runtimeCopied: runtime.copied };
+  const libs = await copyArduinoExampleLibraries(resourcesDir);
+  return { ...cli, mode, runtimeCopied: runtime.copied, libsCopied: libs.copied };
 }
 
 const PLATFORM_ARCHES = [
@@ -197,6 +225,8 @@ module.exports = {
   copyArduinoCliForPlatform,
   copyArduinoResourcesForPlatform,
   copyArduinoRuntimeIfFull,
+  copyArduinoExampleLibraries,
+  EXAMPLE_LIB_DIRS,
   writeBundleModeFile,
   getArduinoRuntimeRoots,
   filterChecksumsForPlatform,

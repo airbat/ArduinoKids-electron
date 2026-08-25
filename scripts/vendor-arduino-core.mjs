@@ -19,6 +19,8 @@ const { data, user } = getArduinoRuntimeRoots();
 const downloads = path.join(root, 'resources', 'arduino-downloads');
 const yamlPath = path.join(root, 'resources', 'arduino-cli-vendor.yaml');
 
+const libsOnly = process.argv.includes('--libs-only');
+
 await mkdir(data, { recursive: true });
 await mkdir(user, { recursive: true });
 await mkdir(downloads, { recursive: true });
@@ -30,7 +32,8 @@ await writeFile(yamlPath, arduinoCliYaml({
 
 function run(args) {
   return new Promise((resolve, reject) => {
-    console.log(`[vendor:avr] arduino-cli ${args.join(' ')}`);
+    const label = libsOnly ? 'vendor:libs' : 'vendor:avr';
+    console.log(`[${label}] arduino-cli ${args.join(' ')}`);
     const child = spawn(cli, ['--config-file', yamlPath, ...args], { stdio: 'inherit' });
     child.on('error', reject);
     child.on('exit', (code) => {
@@ -40,9 +43,15 @@ function run(args) {
   });
 }
 
-await run(['core', 'update-index']);
-await run(['core', 'install', REQUIRED_AVR_CORE]);
+if (!libsOnly) {
+  await run(['core', 'update-index']);
+  await run(['core', 'install', REQUIRED_AVR_CORE]);
+} else {
+  await run(['lib', 'update-index']);
+}
 for (const lib of REQUIRED_LIBS) {
   await run(['lib', 'install', lib]);
 }
-console.log('[vendor:avr] Terminé. Vous pouvez lancer npm run make:full');
+console.log(libsOnly
+  ? '[vendor:libs] Terminé. Vous pouvez lancer npm run make / npm run package.'
+  : '[vendor:avr] Terminé. Vous pouvez lancer npm run make:full');

@@ -313,6 +313,53 @@ describe('Arduino generator', () => {
     expect(finished).not.toMatch(/DHT dht\(/);
   });
 
+  it('inclut les bibliothèques des exemples starter kit (servo, DHT, IR, RFID, keypad)', () => {
+    const cases = [
+      { id: 'starter-uno-l09-servo', includes: ['#include <Servo.h>'] },
+      { id: 'starter-uno-l11-keypad', includes: ['#include <Keypad.h>', 'readMembraneKey()'] },
+      { id: 'starter-uno-l12-dht11', includes: ['#include <DHT.h>'] },
+      { id: 'starter-uno-l14-ir', includes: ['#include <IRremote.h>'] },
+      { id: 'starter-uno-l21-rfid', includes: ['#include <MFRC522.h>'] },
+      { id: 'starter-uno-l15-max7219', includes: ['#include "LedControl.h"', 'lc.setRow'] },
+      { id: 'starter-uno-l16-mpu6050', includes: ['Wire.beginTransmission(MPU)'] },
+      { id: 'starter-uno-l19-rtc', includes: ['#include "RTClib.h"', 'rtc.now()'] },
+      { id: 'starter-uno-l22-lcd', includes: ['#include <LiquidCrystal.h>', 'hello, world!'] },
+      { id: 'starter-uno-l31-stepper', includes: ['#include <Stepper.h>', 'myStepper.step'] },
+    ];
+    for (const { id, includes } of cases) {
+      const xml = examples.find((ex) => ex.id === id).xml;
+      const code = generateFromXml(xml);
+      for (const snippet of includes) {
+        expect(code, `${id} doit inclure ${snippet}`).toContain(snippet);
+      }
+    }
+  });
+
+  it('aucun exemple ne demande de coller un fichier du zip', () => {
+    const pasteRe = /Colle |Copie ici|recopie depuis|Français\/code|colle setup\(\)|colle loop\(\)/i;
+    for (const example of examples) {
+      expect(example.xml, `${example.id} xml`).not.toMatch(pasteRe);
+      expect(example.description, `${example.id} description`).not.toMatch(pasteRe);
+    }
+  });
+
+  it('génère speed_control.ino (PWM ENA/ENB)', () => {
+    const xml = examples.find((ex) => ex.id === 'elegoo-l1-speed-control').xml;
+    const code = generateFromXml(xml);
+    expect(code).toContain('analogWrite(ENA');
+    expect(code).toContain('analogWrite(ENB');
+    expect(code).toContain('carspeed');
+  });
+
+  it('génère SmartCar_Core (JSON appli Elegoo)', () => {
+    const xml = examples.find((ex) => ex.id === 'elegoo-l6-smartcar-core').xml;
+    const code = generateFromXml(xml);
+    expect(code).toContain('#include <ArduinoJson.h>');
+    expect(code).toContain('getBTData_Plus');
+    expect(code).toContain('deserializeJson');
+    expect(code).toContain('// elegoo_lesson6_smartcar_core');
+  });
+
   it('raw_code ne déclenche pas l injection d un helper (via @@RAW@@)', () => {
     // Un utilisateur pourrait coller dans raw_code un texte qui contient
     // le nom d'un helper (sans vouloir l'invoquer). Le marqueur @@RAW@@
@@ -352,6 +399,11 @@ describe('Arduino generator', () => {
   it('injecte les définitions Elegoo quand on n’ajoute que le bloc setup ou que le bloc boucle', () => {
     const cases = [
       {
+        setup: 'elegoo_l1_speed_control_setup',
+        loop: 'elegoo_l1_speed_control_loop',
+        mustContain: ['#define ENA 5', 'unsigned char carspeed'],
+      },
+      {
         setup: 'elegoo_ir_lesson3_blink_setup',
         loop: 'elegoo_ir_lesson3_blink_loop',
         mustContain: ['#include <IRremote.h>', '#define LED', 'IRrecv irrecv'],
@@ -385,6 +437,11 @@ describe('Arduino generator', () => {
         setup: 'elegoo_l6_rocker_setup',
         loop: 'elegoo_l6_rocker_loop',
         mustContain: ['Servo servo', 'void line_teacking_mode()', 'void getBTData()'],
+      },
+      {
+        setup: 'elegoo_l6_smartcar_core_setup',
+        loop: 'elegoo_l6_smartcar_core_loop',
+        mustContain: ['#include <ArduinoJson.h>', 'void getBTData_Plus()', 'deserializeJson'],
       },
     ];
 

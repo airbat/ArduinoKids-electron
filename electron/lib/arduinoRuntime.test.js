@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import {
   avrCorePresentIn,
   readBundleMode,
@@ -51,6 +51,45 @@ describe('arduinoRuntime', () => {
     expect(copied.data).toBe(true);
     expect(copied.user).toBe(true);
     expect(avrCorePresentIn(dataDir)).toBe(true);
+  });
+
+  it('copie les bibliothèques embarquées même sans cœur AVR (netinstall)', async () => {
+    tmp = await mkdtemp(join(tmpdir(), 'ak-seed-libs-'));
+    const bundledUser = join(tmp, 'bundled-user');
+    const dataDir = join(tmp, 'data');
+    const userDir = join(tmp, 'user');
+    await mkdir(join(bundledUser, 'libraries', 'Keypad'), { recursive: true });
+    await writeFile(join(bundledUser, 'libraries', 'Keypad', 'Keypad.h'), '// test\n');
+
+    const copied = await seedFullBundleIfNeeded({
+      dataDir,
+      userDir,
+      bundledDataDir: join(tmp, 'bundled-data-absent'),
+      bundledUserDir: bundledUser,
+    });
+    expect(copied.data).toBe(false);
+    expect(copied.user).toBe(true);
+    expect(existsSync(join(userDir, 'libraries', 'Keypad', 'Keypad.h'))).toBe(true);
+  });
+
+  it('ajoute les bibliothèques manquantes si libraries/ existe déjà', async () => {
+    tmp = await mkdtemp(join(tmpdir(), 'ak-seed-upgrade-'));
+    const bundledUser = join(tmp, 'bundled-user');
+    const dataDir = join(tmp, 'data');
+    const userDir = join(tmp, 'user');
+    await mkdir(join(bundledUser, 'libraries', 'Keypad'), { recursive: true });
+    await writeFile(join(bundledUser, 'libraries', 'Keypad', 'Keypad.h'), '// keypad\n');
+    await mkdir(join(userDir, 'libraries', 'AutreLib'), { recursive: true });
+
+    const copied = await seedFullBundleIfNeeded({
+      dataDir,
+      userDir,
+      bundledDataDir: join(tmp, 'bundled-data-absent'),
+      bundledUserDir: bundledUser,
+    });
+    expect(copied.user).toBe(true);
+    expect(existsSync(join(userDir, 'libraries', 'Keypad', 'Keypad.h'))).toBe(true);
+    expect(existsSync(join(userDir, 'libraries', 'AutreLib'))).toBe(true);
   });
 
   it('écrit le yaml de config', async () => {
