@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { promisify } from 'node:util';
+import { asBoardList } from '../src/utils/boardList.js';
 
 const execFileAsync = promisify(execFile);
 const EXEC_TIMEOUT_MS = 120_000;
@@ -71,8 +72,7 @@ export async function getArduinoCliVersion() {
 export async function listBoards() {
   const { stdout } = await runAndRedact(['board', 'list', '--format', 'json']);
   try {
-    const parsed = JSON.parse(stdout);
-    return parsed || [];
+    return asBoardList(JSON.parse(stdout));
   } catch {
     return [];
   }

@@ -1,6 +1,7 @@
 import { useState, memo } from 'react';
 import { Cpu, RefreshCw, Upload } from 'lucide-react';
 import { compileSketch, fetchBoards, uploadSketch } from '../api/flashApi';
+import { asBoardList, boardFqbn, boardPortAddress } from '../utils/boardList';
 
 function FlashPanel({ code }) {
   const [fqbn, setFqbn] = useState('arduino:avr:uno');
@@ -16,10 +17,15 @@ function FlashPanel({ code }) {
   const handleRefreshBoards = async () => {
     try {
       const payload = await fetchBoards();
-      const list = payload.boards || [];
+      const list = asBoardList(payload.boards);
       setBoards(list);
-      if (!port && list[0]?.port?.address) setPort(list[0].port.address);
-      addLog('Cartes détectées mises à jour');
+      const firstPort = boardPortAddress(list[0]);
+      if (firstPort) setPort((current) => current || firstPort);
+      addLog(
+        list.length === 0
+          ? 'Aucune carte détectée'
+          : `Cartes détectées : ${list.map((board) => boardPortAddress(board) || 'port inconnu').join(', ')}`,
+      );
     } catch (error) {
       addLog(`[ERR] ${error.message}`);
     }
@@ -97,18 +103,20 @@ function FlashPanel({ code }) {
         <div className="tool-panel-boards" aria-label="Cartes détectées">
           {boards.map((board) => (
             <button
-              key={board.port?.address ?? board.matching_boards?.[0]?.fqbn ?? JSON.stringify(board)}
+              key={boardPortAddress(board) || boardFqbn(board) || JSON.stringify(board)}
               type="button"
               className="board-chip"
               onClick={() => {
-                if (board.port?.address) setPort(board.port.address);
-                if (board.matching_boards?.[0]?.fqbn) setFqbn(board.matching_boards[0].fqbn);
+                const address = boardPortAddress(board);
+                const nextFqbn = boardFqbn(board);
+                if (address) setPort(address);
+                if (nextFqbn) setFqbn(nextFqbn);
               }}
               disabled={busy}
             >
               <Cpu size={14} aria-hidden />
-              <span>{board.port?.address || 'port inconnu'}</span>
-              <span className="board-chip-fqbn">{board.matching_boards?.[0]?.fqbn || 'fqbn inconnu'}</span>
+              <span>{boardPortAddress(board) || 'port inconnu'}</span>
+              <span className="board-chip-fqbn">{boardFqbn(board) || 'fqbn inconnu'}</span>
             </button>
           ))}
         </div>
