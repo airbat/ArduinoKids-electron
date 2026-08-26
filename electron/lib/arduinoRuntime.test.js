@@ -1,12 +1,13 @@
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import {
   avrCorePresentIn,
   readBundleMode,
   resolveArduinoDirs,
+  restoreRelativeToolchainSymlinks,
   seedFullBundleIfNeeded,
   writeArduinoCliConfig,
 } from './arduinoRuntime.js';
@@ -90,6 +91,46 @@ describe('arduinoRuntime', () => {
     expect(copied.user).toBe(true);
     expect(existsSync(join(userDir, 'libraries', 'Keypad', 'Keypad.h'))).toBe(true);
     expect(existsSync(join(userDir, 'libraries', 'AutreLib'))).toBe(true);
+  });
+
+  it('conserve le lien relatif liblto_plugin.so à la copie du runtime', async () => {
+    tmp = await mkdtemp(join(tmpdir(), 'ak-seed-lto-'));
+    const bundledData = join(tmp, 'bundled-data');
+    const pluginDir = join(
+      bundledData,
+      'packages', 'arduino', 'tools', 'avr-gcc', '7.3.0', 'libexec', 'gcc', 'avr', '7.3.0',
+    );
+    await mkdir(join(bundledData, 'packages', 'arduino', 'hardware', 'avr'), { recursive: true });
+    await mkdir(pluginDir, { recursive: true });
+    await writeFile(join(bundledData, 'packages', 'arduino', 'hardware', 'avr', 'platform.txt'), 'ok');
+    await writeFile(join(pluginDir, 'liblto_plugin.so.0.0.0'), 'plugin');
+    await symlink('liblto_plugin.so.0.0.0', join(pluginDir, 'liblto_plugin.so'));
+
+    const dataDir = join(tmp, 'data');
+    await seedFullBundleIfNeeded({
+      dataDir,
+      userDir: join(tmp, 'user'),
+      bundledDataDir: bundledData,
+      bundledUserDir: join(tmp, 'bundled-user-absent'),
+    });
+    const destPlugin = join(
+      dataDir,
+      'packages', 'arduino', 'tools', 'avr-gcc', '7.3.0', 'libexec', 'gcc', 'avr', '7.3.0',
+      'liblto_plugin.so',
+    );
+    expect(readlinkSync(destPlugin)).toBe('liblto_plugin.so.0.0.0');
+  });
+
+  it('rétablit un lien LTO devenu absolu (copie Node sans verbatimSymlinks)', async () => {
+    tmp = await mkdtemp(join(tmpdir(), 'ak-lto-abs-'));
+    const pluginDir = join(tmp, 'libexec');
+    await mkdir(pluginDir, { recursive: true });
+    writeFileSync(join(pluginDir, 'liblto_plugin.so.0.0.0'), 'plugin');
+    symlinkSync(join(pluginDir, 'liblto_plugin.so.0.0.0'), join(pluginDir, 'liblto_plugin.so'));
+    expect(readlinkSync(join(pluginDir, 'liblto_plugin.so'))).toMatch(/^\//);
+    const { restored } = restoreRelativeToolchainSymlinks(tmp);
+    expect(restored).toBe(1);
+    expect(readlinkSync(join(pluginDir, 'liblto_plugin.so'))).toBe('liblto_plugin.so.0.0.0');
   });
 
   it('écrit le yaml de config', async () => {

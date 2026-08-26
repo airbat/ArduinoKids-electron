@@ -163,7 +163,7 @@ async function copyArduinoRuntimeIfFull(resourcesDir, mode, roots = getArduinoRu
       'Bundle full : cœur arduino:avr introuvable. Lancez `npm run vendor:avr` puis `npm run make:full`.',
     );
   }
-  await fs.cp(data, path.join(resourcesDir, 'arduino-data'), { recursive: true });
+  await fs.cp(data, path.join(resourcesDir, 'arduino-data'), { recursive: true, verbatimSymlinks: true });
   return { copied: true };
 }
 
@@ -179,7 +179,7 @@ async function copyArduinoExampleLibraries(resourcesDir, roots = getArduinoRunti
       + 'Lancez `npm run vendor:libs` (ou `npm run vendor:avr`) avant le package.',
     );
   }
-  await fs.cp(roots.user, path.join(resourcesDir, 'arduino-user'), { recursive: true });
+  await fs.cp(roots.user, path.join(resourcesDir, 'arduino-user'), { recursive: true, verbatimSymlinks: true });
   return { copied: true };
 }
 

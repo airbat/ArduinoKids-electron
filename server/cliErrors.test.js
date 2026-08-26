@@ -11,6 +11,15 @@ describe('explainCliError', () => {
     expect(msg).toMatch(/dialout/);
   });
 
+  it('explique l’absence de liblto_plugin.so', () => {
+    const msg = explainCliError(
+      'Command failed: arduino-cli compile',
+      "avr-gcc-ar: Cannot find plugin 'liblto_plugin.so'",
+    );
+    expect(msg).toMatch(/liblto_plugin/);
+    expect(msg).toMatch(/relance/i);
+  });
+
   it('laisse les autres erreurs intactes', () => {
     expect(explainCliError('sketch trop volumineux')).toBe('sketch trop volumineux');
   });

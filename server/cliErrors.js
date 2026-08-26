@@ -9,5 +9,9 @@ export function explainCliError(message, stderr = '') {
   if (/permission denied/i.test(blob) && /(\/dev\/tty|\/dev\/cu|COM\d)/i.test(blob)) {
     return SERIAL_PERMISSION_HINT;
   }
+  if (/liblto_plugin/i.test(blob)) {
+    return 'Le plugin LTO d’avr-gcc (liblto_plugin.so) est introuvable. '
+      + 'Relance l’application : les liens du compilateur sont réparés au démarrage.';
+  }
   return message;
 }
