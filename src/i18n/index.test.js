@@ -17,6 +17,14 @@ describe('i18n', () => {
   it('resout les cles i18n imbriquees (categories exemples)', () => {
     expect(t('fr', 'examples.cat.led')).toContain('LED');
     expect(t('en', 'examples.cat.displays')).toContain('Displays');
+    expect(t('fr', 'examples.docs')).toMatch(/documentation/i);
+    expect(t('en', 'examples.docs')).toMatch(/documentation/i);
+    expect(t('fr', 'examples.docsManuals')).toMatch(/manuel/i);
+    expect(t('fr', 'examples.docsLessons')).toMatch(/leçon/i);
+    expect(t('en', 'examples.docsDatasheets')).toMatch(/datasheet/i);
+    expect(t('fr', 'examples.starter.v1')).toMatch(/V1/i);
+    expect(t('fr', 'examples.starter.v2')).toMatch(/V2/i);
+    expect(t('fr', 'examples.docsFaq')).toMatch(/FAQ/i);
   });
 
   it('traduit l’onglet Carte dans les 4 locales', () => {

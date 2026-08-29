@@ -492,9 +492,15 @@ label.btn-toggle:focus-within {
   box-shadow: 0 24px 80px rgba(0,0,0,.6); animation: slideUp .25s ease;
 }
 .modal--examples {
+  position: relative;
   max-width: 720px;
   max-height: 85vh;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.modal--examples.modal--examples-doc {
+  max-width: min(1100px, 96vw);
+  max-height: 92vh;
+  height: 92vh;
 }
 .modal--examples.modal--examples-drilled {
   box-shadow:
@@ -738,6 +744,50 @@ label.btn-toggle:focus-within {
 }
 .example-name { font-size: 0.95rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
 .example-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+.doc-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--bg2);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.doc-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.doc-viewer-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+}
+.doc-viewer-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: #0d1117;
+  overflow: auto;
+}
+.doc-viewer-img {
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  display: block;
+}
+.doc-viewer-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
 .example-select {
   all: unset;
   display: block;

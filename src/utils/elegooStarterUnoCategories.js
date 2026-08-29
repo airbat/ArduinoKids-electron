@@ -1,7 +1,9 @@
 /**
  * Exemples Blockly alignés sur le tutoriel PDF / dossier code
- * « The Most Complete Starter Kit for UNO » (Elegoo, FR2021/2023).
+ * « The Most Complete Starter Kit for UNO » V1.0 (Elegoo, FR2021/2023).
+ * La V2.0 n’a pour l’instant que la documentation officielle.
  */
+import { buildStarterV1DocsCategory, buildStarterV2DocsCategory } from './elegooStarterKitDocs.js';
 
 function pairXml(setupType, loopType) {
   return `<xml xmlns="https://developers.google.com/blockly/xml">
@@ -16,20 +18,16 @@ function pairXml(setupType, loopType) {
 </xml>`;
 }
 
-export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
+export function buildElegooStarterUnoCategory({ IMG, creditCommons, creditElegoo }) {
   const U = IMG.arduinoUno;
-
-  return {
-    id: 'elegoo-starter-kit-uno',
-    labelKey: 'examples.group.elegooStarterKitUno',
-    segmentKeys: ['examples.path.elegoo', 'examples.path.starterKitUno'],
-    children: [
+  const lessonGroups = [
       {
         id: 'starter-uno-l02-l08',
         labelKey: 'examples.starter.unoL02L08',
         segmentKeys: [
           'examples.path.elegoo',
           'examples.path.starterKitUno',
+          'examples.path.starterKitV1',
           'examples.starter.unoL02L08',
         ],
         examples: [
@@ -356,6 +354,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         segmentKeys: [
           'examples.path.elegoo',
           'examples.path.starterKitUno',
+          'examples.path.starterKitV1',
           'examples.starter.unoL09L14',
         ],
         examples: [
@@ -570,6 +569,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         segmentKeys: [
           'examples.path.elegoo',
           'examples.path.starterKitUno',
+          'examples.path.starterKitV1',
           'examples.starter.unoL15L21',
         ],
         examples: [
@@ -733,6 +733,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         segmentKeys: [
           'examples.path.elegoo',
           'examples.path.starterKitUno',
+          'examples.path.starterKitV1',
           'examples.starter.unoL22L28',
         ],
         examples: [
@@ -843,6 +844,7 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
         segmentKeys: [
           'examples.path.elegoo',
           'examples.path.starterKitUno',
+          'examples.path.starterKitV1',
           'examples.starter.unoL29L33',
         ],
         examples: [
@@ -1036,6 +1038,30 @@ export function buildElegooStarterUnoCategory({ IMG, creditCommons }) {
   </block>
 </xml>`,
           },
+        ],
+      },
+  ];
+
+  return {
+    id: 'elegoo-starter-kit-uno',
+    labelKey: 'examples.group.elegooStarterKitUno',
+    segmentKeys: ['examples.path.elegoo', 'examples.path.starterKitUno'],
+    children: [
+      {
+        id: 'elegoo-starter-v1',
+        labelKey: 'examples.starter.v1',
+        segmentKeys: ['examples.path.starterKitV1'],
+        children: [
+          buildStarterV1DocsCategory({ IMG, creditElegoo }),
+          ...lessonGroups,
+        ],
+      },
+      {
+        id: 'elegoo-starter-v2',
+        labelKey: 'examples.starter.v2',
+        segmentKeys: ['examples.path.starterKitV2'],
+        children: [
+          buildStarterV2DocsCategory({ IMG, creditElegoo }),
         ],
       },
     ],

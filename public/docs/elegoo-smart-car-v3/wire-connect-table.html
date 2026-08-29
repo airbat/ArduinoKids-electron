@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wire connect table v3.0 Plus — ELEGOO</title>
+    <style>
+      body { font-family: Nunito, Segoe UI, sans-serif; margin: 24px; background: #0f1923; color: #e8edf2; }
+      h1, h2 { font-size: 1.15rem; margin: 0 0 12px; }
+      p { color: #7f8fa4; font-size: 0.85rem; margin: 0 0 16px; }
+      table { border-collapse: collapse; width: 100%; max-width: 880px; margin-bottom: 28px; }
+      th, td { border: 1px solid #2e3f55; padding: 8px 10px; text-align: left; font-size: 0.9rem; }
+      th { background: #243044; }
+      td { background: #1a2535; }
+      caption { text-align: left; font-weight: 800; margin-bottom: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Wire connect table v3.0 Plus</h1>
+    <p>Source officielle ELEGOO Smart Robot Car Kit V3.0 Plus (Datasheet).</p>
+    <table>
+      <caption>Arduino UNO → IO shield → module</caption>
+      <thead>
+        <tr><th>Arduino UNO</th><th>IO shield</th><th>Broche module</th><th>Module</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>D10</td><td>S10</td><td></td><td>Line tracking module #1</td></tr>
+        <tr><td>D4</td><td>S4</td><td></td><td>Line tracking module #2</td></tr>
+        <tr><td>D2</td><td>S2</td><td></td><td>Line tracking module #3</td></tr>
+        <tr><td></td><td>G / V</td><td></td><td>SG90</td></tr>
+        <tr><td>D3</td><td>S3</td><td></td><td>SG90</td></tr>
+        <tr><td>D5</td><td>S5</td><td>ENA</td><td>L298N (motor driver)</td></tr>
+        <tr><td>D6</td><td>S6</td><td>ENB</td><td>L298N (motor driver)</td></tr>
+        <tr><td>D7</td><td>S7</td><td>N1</td><td>L298N (motor driver)</td></tr>
+        <tr><td>D8</td><td>S8</td><td>N2</td><td>L298N (motor driver)</td></tr>
+        <tr><td>D9</td><td>S9</td><td>N3</td><td>L298N (motor driver)</td></tr>
+        <tr><td>D11</td><td>S11</td><td>N4</td><td>L298N (motor driver)</td></tr>
+        <tr><td>D12</td><td>S12 / V / G</td><td></td><td>Infrared receiver module</td></tr>
+        <tr><td></td><td>V</td><td>Vcc</td><td>Ultrasonic sensor module</td></tr>
+        <tr><td>A5</td><td>A5</td><td>Trig</td><td>Ultrasonic sensor module</td></tr>
+        <tr><td>A4</td><td>A4</td><td>Echo</td><td>Ultrasonic sensor module</td></tr>
+        <tr><td></td><td>G</td><td>Gnd</td><td>Ultrasonic sensor module</td></tr>
+        <tr><td></td><td>+</td><td>VCC</td><td>Bluetooth module</td></tr>
+        <tr><td></td><td>-</td><td>GND</td><td>Bluetooth module</td></tr>
+        <tr><td>D0 (RX)</td><td>RX</td><td>TXD</td><td>Bluetooth module</td></tr>
+        <tr><td>D1 (TX)</td><td>TX</td><td>RXD</td><td>Bluetooth module</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption>L298N → moteurs</caption>
+      <thead>
+        <tr><th>L298N</th><th>Fil</th><th>Moteur</th><th>Broches de commande</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>OUT1</td><td>Noir / rouge</td><td>Right back motor</td><td>N3, N4</td></tr>
+        <tr><td>OUT2</td><td>Noir / rouge</td><td>Right front motor</td><td>N3, N4</td></tr>
+        <tr><td>OUT3</td><td>Noir / rouge</td><td>Left front motor</td><td>N1, N2</td></tr>
+        <tr><td>OUT4</td><td>Noir / rouge</td><td>Left back motor</td><td>N1, N2</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>

@@ -4,6 +4,7 @@ import arduinoCloseupAsset from '../assets/examples/arduino-closeup.jpg';
 import arduinoUnoHcSr04Asset from '../assets/examples/arduino-uno-hc-sr04.png';
 import lineFollowerRobotAsset from '../assets/examples/line-follower-robot.jpg';
 import { buildElegooStarterUnoCategory } from './elegooStarterUnoCategories.js';
+import { buildElegooSmartCarDocsCategory } from './elegooSmartCarDocs.js';
 
 /**
  * Vignettes d’exemples : copies locales (origine Wikimedia Commons / Elegoo), aucune URL distante à l’exécution.
@@ -165,12 +166,17 @@ export const exampleCategories = [
     emptyHintKey: 'examples.displaysSoon',
     examples: [],
   },
-  buildElegooStarterUnoCategory({ IMG, creditCommons: CREDIT_COMMONS }),
+  buildElegooStarterUnoCategory({
+    IMG,
+    creditCommons: CREDIT_COMMONS,
+    creditElegoo: CREDIT_ELEGOO,
+  }),
   {
     id: 'elegoo-smart-car',
     labelKey: 'examples.group.elegooSmartCar',
     segmentKeys: ['examples.path.elegoo', 'examples.path.smartCar'],
     children: [
+  buildElegooSmartCarDocsCategory({ IMG, creditElegoo: CREDIT_ELEGOO }),
   {
     id: 'lesson1-smart-car',
     labelKey: 'examples.lesson1',
@@ -701,7 +707,7 @@ export const exampleCategories = [
 function flattenExampleCategories(categories) {
   return categories.flatMap((c) => {
     if (c.children?.length) return flattenExampleCategories(c.children);
-    return c.examples ?? [];
+    return (c.examples ?? []).filter((ex) => typeof ex.xml === 'string');
   });
 }
 
