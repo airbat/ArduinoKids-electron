@@ -8,6 +8,7 @@
  * `ArduinoGenerator.finish()` injecte le préfixe dès qu’un marqueur OU un type
  * de bloc listé est utilisé — y compris si seul le bloc setup est posé.
  */
+import { ELEGOO_L298N_PINS_PREFIX } from './l298nPins.js';
 import { ELEGOO_L1_SPEED_PREFIX } from './lesson1SpeedControl.js';
 import { ELEGOO_L3_IR_CAR_PREFIX } from './lesson3IrCar.js';
 import { ELEGOO_L3_IR_BLINK_PREFIX } from './lesson3IrBlink.js';
@@ -18,6 +19,19 @@ import { ELEGOO_L6_ROCKER_PREFIX } from '../elegooLesson6RockerPrefix.js';
 import { ELEGOO_L6_SMARTCAR_CORE_PREFIX } from './lesson6SmartCarCore.js';
 
 export const ELEGOO_PREFIXES = Object.freeze([
+  {
+    marker: '// elegoo_l298n_pins',
+    prefix: ELEGOO_L298N_PINS_PREFIX,
+    blockTypes: Object.freeze([
+      'motor_dc_pair',
+      'elegoo_l298n_left_step',
+      'elegoo_l298n_right_step',
+      'elegoo_l1_speed_control_setup',
+      'elegoo_l1_speed_control_loop',
+      'elegoo_bt_lesson2_car_setup',
+      'elegoo_bt_lesson2_car_loop',
+    ]),
+  },
   {
     marker: '// elegoo_lesson1_speed',
     prefix: ELEGOO_L1_SPEED_PREFIX,
@@ -85,6 +99,7 @@ export const ELEGOO_PREFIXES = Object.freeze([
 ]);
 
 export {
+  ELEGOO_L298N_PINS_PREFIX,
   ELEGOO_L1_SPEED_PREFIX,
   ELEGOO_L3_IR_CAR_PREFIX,
   ELEGOO_L3_IR_BLINK_PREFIX,

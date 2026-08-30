@@ -202,6 +202,18 @@ String readMembraneKey() {
       const neededByBlock = blockTypes.some((type) => usedTypes.has(type));
       if (neededByMarker || neededByBlock) code = `${prefix}${code}`;
     }
+    if (code.includes('// elegoo_l298n_pins') && !code.includes('pinMode(ENA, OUTPUT)')) {
+      code = code.replace(
+        'void setup() {',
+        `void setup() {
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);`,
+      );
+    }
     return this._stripRawMarkers(code);
   }
 }

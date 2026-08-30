@@ -213,13 +213,22 @@ export function registerGenerators() {
     const leftDir = block.getFieldValue('LEFT_DIR');
     const rightDir = block.getFieldValue('RIGHT_DIR');
     const speed = block.getFieldValue('SPEED');
-    const mapDir = (dir, in1, in2) => {
-      if (dir === 'FORWARD') return `digitalWrite(${in1}, HIGH);\n  digitalWrite(${in2}, LOW);\n`;
-      if (dir === 'BACKWARD') return `digitalWrite(${in1}, LOW);\n  digitalWrite(${in2}, HIGH);\n`;
-      return `digitalWrite(${in1}, LOW);\n  digitalWrite(${in2}, LOW);\n`;
-    };
+    // Polarité officielle V3.0 Plus : droite (N3/N4) inversée par rapport à gauche (N1/N2).
+    const leftMove = leftDir === 'FORWARD'
+      ? 'digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, LOW);\n'
+      : leftDir === 'BACKWARD'
+        ? 'digitalWrite(IN1, LOW);\n  digitalWrite(IN2, HIGH);\n'
+        : 'digitalWrite(IN1, LOW);\n  digitalWrite(IN2, LOW);\n';
+    const rightMove = rightDir === 'FORWARD'
+      ? 'digitalWrite(IN3, LOW);\n  digitalWrite(IN4, HIGH);\n'
+      : rightDir === 'BACKWARD'
+        ? 'digitalWrite(IN3, HIGH);\n  digitalWrite(IN4, LOW);\n'
+        : 'digitalWrite(IN3, LOW);\n  digitalWrite(IN4, LOW);\n';
 
-    return `  // L298N — Elegoo Smart Robot Car V3 (Leçon 1)\n  const int ENA = 5, ENB = 6, IN1 = 7, IN2 = 8, IN3 = 9, IN4 = 11;\n  pinMode(ENA, OUTPUT); pinMode(ENB, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT); pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);\n  analogWrite(ENA, ${speed});\n  analogWrite(ENB, ${speed});\n  ${mapDir(leftDir, 'IN1', 'IN2')}  ${mapDir(rightDir, 'IN3', 'IN4')}`;
+    return `  // L298N — Elegoo Smart Robot Car V3 (Leçon 1)
+  analogWrite(ENA, ${speed});
+  analogWrite(ENB, ${speed});
+  ${leftMove}  ${rightMove}`;
   };
 
   arduinoGenerator.forBlock['elegoo_l1_speed_control_setup'] = function() {
@@ -269,7 +278,8 @@ export function registerGenerators() {
     } else {
       move = '  digitalWrite(ENA, HIGH);\n  digitalWrite(IN1, HIGH);\n  digitalWrite(IN2, HIGH);\n';
     }
-    return `  // Roue gauche — Leçon 1 Elegoo V3 (left_wheel_rotation.ino)\n  const int ENA = 5, IN1 = 7, IN2 = 8;\n  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);\n${move}`;
+    return `  // Roue gauche — Leçon 1 Elegoo V3 (left_wheel_rotation.ino)
+${move}`;
   };
 
   arduinoGenerator.forBlock['elegoo_l298n_right_step'] = function(block) {
@@ -284,7 +294,8 @@ export function registerGenerators() {
     } else {
       move = '  digitalWrite(ENB, HIGH);\n  digitalWrite(IN3, HIGH);\n  digitalWrite(IN4, HIGH);\n';
     }
-    return `  // Roue droite — Leçon 1 Elegoo V3 (right_wheel_rotation.ino)\n  const int ENB = 6, IN3 = 9, IN4 = 11;\n  pinMode(ENB, OUTPUT); pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);\n${move}`;
+    return `  // Roue droite — Leçon 1 Elegoo V3 (right_wheel_rotation.ino)
+${move}`;
   };
 
   arduinoGenerator.forBlock['elegoo_serial_begin_9600'] = function() {
@@ -321,7 +332,6 @@ export function registerGenerators() {
   arduinoGenerator.forBlock['elegoo_bt_lesson2_car_loop'] = function() {
     return `  char getstr = Serial.read();
   Serial.print(getstr);
-  const int ENA = 5, ENB = 6, IN1 = 7, IN2 = 8, IN3 = 9, IN4 = 11;
   const unsigned char carSpeed = 250;
   switch (getstr) {
     case 'f':

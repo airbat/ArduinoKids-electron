@@ -175,7 +175,12 @@ describe('Arduino generator', () => {
       </block>
     </xml>`;
     const code = generateFromXml(xml);
-    expect(code).toContain('const int ENA = 5, ENB = 6, IN1 = 7, IN2 = 8, IN3 = 9, IN4 = 11');
+    expect(code).toContain('#define ENA 5');
+    expect(code).toContain('analogWrite(ENA, 180)');
+    expect(code).toContain('digitalWrite(IN1, HIGH)');
+    expect(code).toContain('digitalWrite(IN2, LOW)');
+    expect(code).toContain('digitalWrite(IN3, HIGH)');
+    expect(code).toContain('digitalWrite(IN4, LOW)');
     expect(code).toContain('writeServoAngle(9, 90)');
     expect(code).toContain('void writeServoAngle(int pin, int angle)');
     expect(code).toContain('#include <Servo.h>');
@@ -241,6 +246,40 @@ describe('Arduino generator', () => {
     expect(code).toContain('#include <MFRC522.h>');
     expect(code).toContain('digitalWrite(7, LOW)');
     expect(code).toContain('digitalWrite(6, HIGH)');
+  });
+
+  it('suit le tableau officiel Elegoo V3.0 Plus (L298N + polarité AUTO_GO)', () => {
+    const xml = `<xml xmlns="https://developers.google.com/blockly/xml">
+      <block type="arduino_setup_loop" x="40" y="40" deletable="false">
+        <statement name="LOOP">
+          <block type="motor_dc_pair">
+            <field name="LEFT_DIR">FORWARD</field>
+            <field name="RIGHT_DIR">FORWARD</field>
+            <field name="SPEED">255</field>
+          </block>
+        </statement>
+      </block>
+    </xml>`;
+    const code = generateFromXml(xml);
+    expect(code).toContain('#define ENA 5');
+    expect(code).toContain('#define ENB 6');
+    expect(code).toContain('#define IN1 7');
+    expect(code).toContain('#define IN2 8');
+    expect(code).toContain('#define IN3 9');
+    expect(code).toContain('#define IN4 11');
+    const forward = code.slice(code.indexOf('analogWrite(ENA, 255)'));
+    expect(forward).toMatch(/digitalWrite\(IN1, HIGH\)[\s\S]*digitalWrite\(IN2, LOW\)/);
+    expect(forward).toMatch(/digitalWrite\(IN3, LOW\)[\s\S]*digitalWrite\(IN4, HIGH\)/);
+  });
+
+  it('ne redéclare pas les broches L298N si plusieurs blocs moteur sont chaînés', () => {
+    for (const id of ['elegoo-l1-auto-go', 'elegoo-l1-left-wheel', 'elegoo-l1-right-wheel']) {
+      const code = generateFromXml(examples.find((ex) => ex.id === id).xml);
+      expect(code.split('#define ENA 5').length - 1, id).toBe(1);
+      expect(code.split('pinMode(ENA, OUTPUT)').length - 1, id).toBe(1);
+      expect(code, id).not.toMatch(/const int ENA\b/);
+      expect(code, id).not.toMatch(/const int ENB\b/);
+    }
   });
 
   it('genere la lecon 2 Bluetooth (blink + voiture)', () => {
@@ -465,7 +504,7 @@ describe('Arduino generator', () => {
 
   it('enregistre tous les blocs Elegoo à préfixe dans ELEGOO_PREFIXES.blockTypes', () => {
     const covered = new Set(ELEGOO_PREFIXES.flatMap((entry) => entry.blockTypes));
-    const selfContained = /^elegoo_(l298n_|serial_|bt_lesson2_)/;
+    const selfContained = /^elegoo_(serial_|bt_lesson2_)/;
     const prefixBlocks = Object.keys(arduinoGenerator.forBlock).filter((type) =>
       type.startsWith('elegoo_') && !selfContained.test(type)
     );
